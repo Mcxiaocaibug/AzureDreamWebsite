@@ -8,53 +8,56 @@
 
   /* 色彩与高亮透亮液态玻璃光学参数 */
   --bg: #070a12;
-  --glass-tint-panel: rgba(10, 14, 26, 0.46);
-  --glass-tint-card: rgba(10, 14, 26, 0.44);
-  --glass-tint-hover: rgba(18, 26, 44, 0.56);
+  --glass-tint-panel: rgba(9, 13, 25, 0.50);
+  --glass-tint-card: rgba(9, 13, 25, 0.48);
+  --glass-tint-hover: rgba(17, 25, 44, 0.58);
   --glass-surface-panel: linear-gradient(
     152deg,
     rgba(255, 255, 255, 0.13) 0%,
     rgba(180, 214, 255, 0.05) 18%,
-    rgba(8, 12, 22, 0.10) 54%,
+    rgba(6, 10, 20, 0.14) 56%,
     rgba(125, 200, 255, 0.05) 100%
   );
   --glass-surface-card: linear-gradient(
     152deg,
     rgba(255, 255, 255, 0.11) 0%,
     rgba(180, 214, 255, 0.04) 18%,
-    rgba(8, 12, 22, 0.12) 56%,
+    rgba(6, 10, 20, 0.16) 58%,
     rgba(125, 200, 255, 0.04) 100%
   );
-  --glass-bg-bar: rgba(11, 15, 28, 0.52);
+  --glass-bg-bar: rgba(11, 15, 28, 0.54);
   --glass-well: rgba(255, 255, 255, 0.09);
 
   --glass-border: rgba(255, 255, 255, 0.25);
   --glass-border-soft: rgba(255, 255, 255, 0.14);
-  --glass-edge-top: rgba(255, 255, 255, 0.40);
-  --glass-edge-left: rgba(255, 255, 255, 0.28);
+  --glass-edge-top: rgba(255, 255, 255, 0.42);
+  --glass-edge-left: rgba(255, 255, 255, 0.29);
   --glass-edge-right: rgba(255, 255, 255, 0.20);
-  --glass-edge-bottom: rgba(255, 255, 255, 0.14);
-  --glass-specular: rgba(255, 255, 255, 0.44);
+  --glass-edge-bottom: rgba(255, 255, 255, 0.15);
+  --glass-specular: rgba(255, 255, 255, 0.46);
 
   --glass-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.44),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    inset 0 -1px 0 0 rgba(168, 224, 255, 0.11),
-    0 20px 44px -18px rgba(3, 6, 14, 0.60);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.48),
+    inset 0 2px 10px -4px rgba(214, 238, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(168, 224, 255, 0.15),
+    0 20px 44px -18px rgba(3, 6, 14, 0.64);
   --glass-shadow-card:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 -1px 0 0 rgba(168, 224, 255, 0.08),
-    0 14px 34px -14px rgba(3, 6, 14, 0.54);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.40),
+    inset 0 2px 8px -4px rgba(214, 238, 255, 0.13),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 0 rgba(168, 224, 255, 0.11),
+    0 14px 34px -14px rgba(3, 6, 14, 0.56);
   --glass-shadow-card-hover:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.50),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-    inset 0 -1px 0 0 rgba(168, 224, 255, 0.13),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.54),
+    inset 0 2px 10px -4px rgba(220, 242, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 0 rgba(168, 224, 255, 0.17),
     0 18px 38px -14px rgba(3, 6, 14, 0.62);
 
   --ink: #ffffff;
-  --ink-2: rgba(245, 249, 255, 0.92);
-  --ink-3: rgba(226, 236, 250, 0.78);
+  --ink-2: rgba(246, 250, 255, 0.94);
+  --ink-3: rgba(232, 241, 253, 0.86);
 
   --azure: #67d4ff;
   --azure-strong: #a2e5ff;
@@ -204,17 +207,17 @@ button {
   inset: 0;
   background:
     radial-gradient(
-      110% 85% at 50% 32%,
-      rgba(7, 10, 18, 0.06) 0%,
-      rgba(7, 10, 18, 0.18) 58%,
-      rgba(6, 9, 16, 0.40) 100%
+      106% 82% at 50% 34%,
+      rgba(7, 10, 18, 0.07) 0%,
+      rgba(7, 10, 18, 0.21) 58%,
+      rgba(6, 9, 16, 0.44) 100%
     ),
     linear-gradient(
       to bottom,
-      rgba(7, 10, 18, 0.22) 0%,
-      rgba(7, 10, 18, 0.06) 24%,
-      rgba(7, 10, 18, 0.10) 64%,
-      rgba(6, 9, 16, 0.38) 100%
+      rgba(7, 10, 18, 0.24) 0%,
+      rgba(7, 10, 18, 0.07) 24%,
+      rgba(7, 10, 18, 0.12) 64%,
+      rgba(6, 9, 16, 0.40) 100%
     );
 }
 
@@ -290,6 +293,11 @@ button {
 .glass-panel :is(h1, h2, h3),
 .glass-card :is(h2, h3) {
   text-shadow: 0 1px 10px rgba(4, 8, 16, 0.42);
+}
+
+.glass-panel :is(p, .connect-foot, .connect-addr span, .panel-line, .footer-intro p, .footer-meta),
+.glass-card :is(p, .metrics span) {
+  text-shadow: 0 1px 6px rgba(3, 6, 14, 0.36);
 }
 
 @media (hover: hover) {
@@ -478,7 +486,8 @@ button {
   backdrop-filter: blur(18px) saturate(185%);
   box-shadow:
     inset 0 1px 0 0 var(--glass-specular),
-    inset 0 -1px 0 0 rgba(168, 224, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 0 rgba(168, 224, 255, 0.13),
     0 12px 34px -10px rgba(3, 6, 14, 0.58);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
@@ -870,20 +879,21 @@ body.menu-open {
   border-radius: var(--r-card);
   background: linear-gradient(
     155deg,
-    rgba(16, 23, 40, 0.56) 0%,
-    rgba(9, 13, 24, 0.44) 55%,
-    rgba(12, 18, 32, 0.50) 100%
+    rgba(16, 23, 40, 0.60) 0%,
+    rgba(9, 13, 24, 0.48) 55%,
+    rgba(12, 18, 32, 0.54) 100%
   );
   border: 1px solid;
   border-color:
-    rgba(255, 255, 255, 0.30)
-    rgba(255, 255, 255, 0.18)
-    rgba(255, 255, 255, 0.12)
-    rgba(255, 255, 255, 0.22);
+    rgba(255, 255, 255, 0.32)
+    rgba(255, 255, 255, 0.19)
+    rgba(255, 255, 255, 0.13)
+    rgba(255, 255, 255, 0.23);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -1px 0 rgba(168, 224, 255, 0.08),
-    0 12px 28px -12px rgba(3, 6, 14, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(168, 224, 255, 0.10),
+    0 12px 28px -12px rgba(3, 6, 14, 0.54);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -921,10 +931,10 @@ body.menu-open {
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--glass-border-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .connect-addr span {
@@ -982,7 +992,14 @@ body.menu-open {
   align-items: center;
   justify-content: space-between;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.22) 24%,
+    rgba(168, 224, 255, 0.22) 76%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) 1;
   font-family: var(--mono);
   font-size: 11.5px;
   line-height: 1.25;
@@ -1010,11 +1027,12 @@ body.menu-open {
   gap: 6px;
   padding: 6px;
   border-radius: var(--r-pill);
-  background: rgba(8, 12, 22, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 12, 22, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.19);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .showcase-tabs button {
@@ -1099,19 +1117,20 @@ body.menu-open {
   border-radius: var(--r-inner);
   background: linear-gradient(
     155deg,
-    rgba(14, 20, 36, 0.46) 0%,
-    rgba(8, 12, 22, 0.36) 56%,
-    rgba(11, 17, 30, 0.42) 100%
+    rgba(14, 20, 36, 0.50) 0%,
+    rgba(8, 12, 22, 0.40) 56%,
+    rgba(11, 17, 30, 0.46) 100%
   );
   border: 1px solid;
   border-color:
-    rgba(255, 255, 255, 0.24)
-    rgba(255, 255, 255, 0.15)
-    rgba(255, 255, 255, 0.10)
-    rgba(255, 255, 255, 0.18);
+    rgba(255, 255, 255, 0.26)
+    rgba(255, 255, 255, 0.16)
+    rgba(255, 255, 255, 0.11)
+    rgba(255, 255, 255, 0.19);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(168, 224, 255, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(168, 224, 255, 0.09);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1138,7 +1157,13 @@ body.menu-open {
   line-height: 1.5;
   color: var(--ink-2);
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-image: linear-gradient(
+    90deg,
+    rgba(168, 224, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.15) 58%,
+    rgba(255, 255, 255, 0.03) 100%
+  ) 1;
 }
 
 .panel-line:last-child {
@@ -1230,12 +1255,14 @@ body.menu-open {
 }
 
 .arrival-state {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--r-pill);
   background: var(--glass-well);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.25;
@@ -1252,16 +1279,18 @@ body.menu-open {
   border-radius: var(--r-pill);
   background: var(--azure-soft);
   border: 1px solid var(--azure-border);
+  box-shadow: inset 0 1px 0 rgba(162, 229, 255, 0.24);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   color: var(--azure-strong);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @media (hover: hover) {
   .arrival-link:hover {
-    background: rgba(120, 203, 255, 0.24);
+    background: rgba(120, 203, 255, 0.26);
     color: #fff;
   }
 }
@@ -1559,7 +1588,7 @@ kbd {
 .avatar-frame img {
   width: 100%;
   height: 100%;
-  border-radius: 17px;
+  border-radius: 18px;
   object-fit: cover;
 }
 
@@ -1642,7 +1671,7 @@ kbd {
 }
 
 .person .avatar-frame img {
-  border-radius: 15px;
+  border-radius: 16px;
 }
 
 .person .role {
@@ -1793,7 +1822,14 @@ kbd {
   gap: 20px;
   margin-top: 8px;
   padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.18) 20%,
+    rgba(168, 224, 255, 0.18) 80%,
+    rgba(255, 255, 255, 0.04) 100%
+  ) 1;
   font-family: var(--mono);
   font-size: 11.5px;
   line-height: 1.25;
@@ -1987,14 +2023,26 @@ kbd {
     border-radius: 18px;
   }
 
+  .connect-addr {
+    border-radius: 12px;
+  }
+
   .metrics,
   .footer-grid {
     grid-template-columns: 1fr;
   }
 
+  .arrival-list li,
+  .value,
+  .person,
+  .index-item,
+  .step {
+    padding: 22px 20px;
+  }
+
   .showcase-tabs {
     flex-direction: column;
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
   .showcase-tabs button {
@@ -2007,7 +2055,7 @@ kbd {
   }
 
   .showcase-panel {
-    border-radius: 16px;
+    border-radius: 14px;
   }
 
   .section-head {
