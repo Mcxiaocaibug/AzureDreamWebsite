@@ -158,6 +158,26 @@ button {
     0 8px 24px -8px rgba(103, 212, 255, 0.45);
 }
 
+:is(
+  .nav a:not(.nav-cta),
+  .menu-toggle,
+  .mobile-menu a,
+  .btn--ghost,
+  .showcase-tabs button:not([aria-selected="true"]),
+  .arrival-link
+):focus-visible {
+  outline: 2px solid var(--azure-strong);
+  outline-offset: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 3px rgba(103, 212, 255, 0.22);
+}
+
+:is(.brand, .footer-column a, .footer-meta .netlify):focus-visible {
+  outline: 2px solid var(--azure-strong);
+  outline-offset: 3px;
+}
+
 .skip-link {
   position: fixed;
   top: 14px;
@@ -382,6 +402,7 @@ button {
 }
 
 .tag--pill {
+  gap: 0.45em;
   padding: 6px 13px;
   line-height: 1.2;
   border-radius: var(--r-pill);
@@ -525,6 +546,7 @@ body.menu-open .header-inner {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  border-radius: 8px;
 }
 
 .brand img {
@@ -569,8 +591,17 @@ body.menu-open .header-inner {
 
 .nav a[aria-current="page"]:not(.nav-cta) {
   color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  background-color: rgba(255, 255, 255, 0.14);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(190, 224, 255, 0.10) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(168, 224, 255, 0.12),
+    0 2px 10px -4px rgba(0, 0, 0, 0.35);
 }
 
 .nav .nav-cta {
@@ -602,10 +633,11 @@ body.menu-open .header-inner {
 
 .nav .nav-cta[aria-current="page"] {
   color: #061322;
-  background: linear-gradient(135deg, #e0f2fe 0%, #86d5ff 100%);
+  background: linear-gradient(160deg, #f0f9ff 0%, #bae6fd 48%, #7dd3fc 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 4px 18px -4px rgba(120, 203, 255, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(14, 116, 144, 0.22),
+    0 4px 18px -4px rgba(120, 203, 255, 0.48);
 }
 
 /* 移动端菜单 */
@@ -716,7 +748,14 @@ body.menu-open {
 .mobile-menu a:hover,
 .mobile-menu a[aria-current="page"] {
   color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(168, 220, 255, 0.09) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .mobile-menu a span {
@@ -1079,10 +1118,18 @@ body.menu-open {
 .showcase-tabs button[aria-selected="true"] {
   color: #08101c;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.94);
+  background-color: rgba(255, 255, 255, 0.96);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(242, 247, 255, 0.94) 62%,
+    rgba(226, 238, 252, 0.92) 100%
+  );
   box-shadow:
     inset 0 1px 0 #fff,
-    0 4px 16px -4px rgba(255, 255, 255, 0.30);
+    inset 0 -1px 0 rgba(148, 178, 215, 0.28),
+    0 4px 16px -4px rgba(255, 255, 255, 0.26),
+    0 2px 8px -2px rgba(3, 6, 14, 0.36);
 }
 
 .showcase-body {
@@ -1091,6 +1138,7 @@ body.menu-open {
   gap: 14px;
   margin-top: 12px;
   min-height: 236px;
+  border-radius: var(--r-inner);
   animation: panel-enter 0.24s var(--ease-out);
 }
 
@@ -1280,6 +1328,7 @@ body.menu-open {
 .arrival-state {
   display: inline-flex;
   align-items: center;
+  gap: 0.4em;
   align-self: flex-start;
   padding: 6px 12px;
   border-radius: var(--r-pill);
@@ -1847,6 +1896,10 @@ kbd {
   transition: color 0.2s ease;
 }
 
+.footer-column a {
+  border-radius: 8px;
+}
+
 @media (hover: hover) {
   .footer-column a:hover {
     color: #fff;
@@ -1880,6 +1933,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  border-radius: 8px;
   color: var(--ink-3);
   transition: color 0.2s ease;
 }
@@ -2069,19 +2123,19 @@ kbd {
   }
 
   .section {
-    padding: 14px 0;
+    padding: 12px 0;
   }
 
   .hero {
-    padding: 18px 0 14px;
+    padding: 16px 0 12px;
   }
 
   .cta-final {
-    padding: 14px 0 22px;
+    padding: 12px 0 20px;
   }
 
   .site-footer {
-    padding: 10px 0 max(24px, env(safe-area-inset-bottom));
+    padding: 8px 0 max(24px, env(safe-area-inset-bottom));
   }
 
   .glass-panel {
@@ -2094,21 +2148,53 @@ kbd {
 
   .hero-card,
   .hero--compact .hero-card {
-    padding: 24px 20px;
+    padding: 22px 18px;
+  }
+
+  .hero-main {
+    gap: 14px;
+  }
+
+  .hero-card--split {
+    gap: 18px;
   }
 
   .hero-connect-card {
-    padding: 18px;
+    padding: 16px 18px;
+    gap: 13px;
     border-radius: 18px;
   }
 
   .connect-addr {
+    padding: 12px 14px;
     border-radius: 12px;
+  }
+
+  .connect-addr strong {
+    font-size: 18px;
   }
 
   .metrics,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .metrics {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .metrics > div {
+    padding: 16px 18px;
+    gap: 4px;
+  }
+
+  .arrival-list,
+  .values,
+  .people,
+  .index-list,
+  .steps {
+    gap: 10px;
   }
 
   .story-layout,
@@ -2122,7 +2208,7 @@ kbd {
   .index-item,
   .step,
   .legend {
-    padding: 22px 20px;
+    padding: 20px 18px;
   }
 
   .story-layout,
@@ -2168,18 +2254,30 @@ kbd {
     border-radius: 18px;
   }
 
+  .showcase {
+    padding: 10px;
+  }
+
   .showcase-tabs {
     flex-direction: column;
-    border-radius: 16px;
+    padding: 5px;
+    border-radius: 14px;
   }
 
   .showcase-tabs button {
     text-align: left;
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+
+  .showcase-body {
+    gap: 10px;
+    margin-top: 10px;
   }
 
   .showcase-copy,
   .showcase-panel {
-    padding: 22px 18px;
+    padding: 18px 16px;
   }
 
   .showcase-panel {
@@ -2187,11 +2285,13 @@ kbd {
   }
 
   .section-head {
-    padding: 18px 20px;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 16px 18px;
   }
 
   .error-card {
-    padding: 32px 24px;
+    padding: 32px 22px;
   }
 
   .footer-meta {
