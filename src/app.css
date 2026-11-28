@@ -471,15 +471,41 @@ button {
     animation: none;
   }
 
-  .shader-canvas,
-  .skip-link,
-  .glass-card--interactive,
-  .btn,
-  .btn .arrow,
-  .arrival-link :is(.arrow, span[aria-hidden="true"]),
-  .menu-toggle span,
-  .mobile-menu {
+  :is(
+    .shader-canvas,
+    .skip-link,
+    .header-inner,
+    .nav a,
+    .nav .nav-cta,
+    .menu-toggle,
+    .menu-toggle span,
+    .mobile-menu,
+    .mobile-menu nav,
+    .mobile-menu a,
+    .glass-card--interactive,
+    .btn,
+    .btn .arrow,
+    .showcase-tabs button,
+    .arrival-link,
+    .arrival-link :is(.arrow, span[aria-hidden="true"]),
+    .copy-status,
+    .footer-column a,
+    .footer-meta .netlify,
+    .footer-meta .netlify img
+  ) {
     transition: none;
+  }
+
+  :is(
+    .glass-card--interactive:hover,
+    .btn:hover,
+    .btn:active,
+    .btn:hover .arrow,
+    .nav .nav-cta:hover,
+    .nav .nav-cta:active,
+    .arrival-link:hover :is(.arrow, span[aria-hidden="true"])
+  ) {
+    transform: none;
   }
 
   html {
@@ -504,7 +530,7 @@ button {
   max-width: calc(var(--shell) - 48px);
   margin: 0 auto;
   height: 60px;
-  padding: 0 10px 0 18px;
+  padding: 0 12px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -611,7 +637,7 @@ body.menu-open .header-inner {
   line-height: 1.25;
   color: #08101c;
   background-color: rgba(255, 255, 255, 0.92);
-  padding: 8px 18px;
+  padding: 9px 18px;
   border-radius: var(--r-pill);
   box-shadow:
     inset 0 1px 0 #fff,
@@ -686,27 +712,27 @@ body.menu-open .header-inner {
   inset: 0;
   z-index: 99;
   padding:
-    calc(86px + env(safe-area-inset-top))
+    calc(78px + env(safe-area-inset-top))
     max(18px, env(safe-area-inset-right))
     max(28px, env(safe-area-inset-bottom))
     max(18px, env(safe-area-inset-left));
-  background: rgba(7, 10, 18, 0.68);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: rgba(6, 9, 18, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  transition: opacity 0.24s ease, visibility 0s linear 0.24s;
 }
 
 .mobile-menu.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.25s ease, visibility 0s;
+  transition: opacity 0.24s ease, visibility 0s;
 }
 
 body.menu-open {
@@ -716,7 +742,7 @@ body.menu-open {
 .mobile-menu nav {
   width: 100%;
   max-width: 480px;
-  padding: 14px;
+  padding: 12px;
   border-radius: var(--r-panel);
   background-color: var(--glass-tint-panel);
   background-image: var(--glass-surface-panel);
@@ -729,14 +755,20 @@ body.menu-open {
   box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  transform: translateY(-6px) scale(0.985);
+  transition: transform 0.26s var(--ease-out);
+}
+
+.mobile-menu.is-open nav {
+  transform: translateY(0) scale(1);
 }
 
 .mobile-menu a {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--ink-2);
@@ -841,10 +873,31 @@ body.menu-open {
 }
 
 .btn.is-copied {
-  color: #a7f3d0;
-  background-color: rgba(74, 222, 128, 0.18);
-  border-color: rgba(167, 243, 208, 0.56);
-  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.32);
+  color: #ecfdf5;
+  background-color: rgba(16, 92, 58, 0.56);
+  background-image: linear-gradient(
+    180deg,
+    rgba(74, 222, 128, 0.24) 0%,
+    rgba(16, 185, 129, 0.14) 100%
+  );
+  border-color: rgba(134, 239, 172, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.42),
+    inset 0 0 0 1px rgba(74, 222, 128, 0.16),
+    0 4px 16px -6px rgba(34, 197, 94, 0.42);
+  text-shadow: 0 1px 4px rgba(4, 24, 14, 0.48);
+}
+
+@media (hover: hover) {
+  .btn.is-copied:hover {
+    color: #fff;
+    background-color: rgba(18, 104, 66, 0.64);
+    border-color: rgba(167, 243, 208, 0.74);
+    box-shadow:
+      inset 0 1px 0 rgba(209, 250, 229, 0.50),
+      inset 0 0 0 1px rgba(74, 222, 128, 0.22),
+      0 6px 20px -6px rgba(34, 197, 94, 0.48);
+  }
 }
 
 /* ---------- Hero ---------- */
@@ -1034,19 +1087,27 @@ body.menu-open {
   width: 100%;
   font-family: var(--mono);
   font-size: 12px;
-  line-height: 1.4;
-  min-height: 1.4em;
-  color: #a7f3d0;
+  line-height: 1.5;
+  height: 1.5em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #bbf7d0;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
 .copy-status.is-visible {
   opacity: 1;
+  text-shadow: 0 1px 6px rgba(3, 18, 10, 0.52);
 }
 
 .copy-status.is-error {
+  height: auto;
+  min-height: 1.5em;
+  white-space: normal;
   color: #fca5a5;
+  text-shadow: 0 1px 6px rgba(24, 4, 8, 0.52);
 }
 
 .connect-foot {
@@ -1556,6 +1617,10 @@ body.menu-open {
   margin-top: 18px;
 }
 
+.step-actions .btn {
+  min-width: 118px;
+}
+
 kbd {
   font-family: var(--mono);
   font-size: 13.5px;
@@ -2009,7 +2074,8 @@ kbd {
 
   .header-inner {
     max-width: 100%;
-    padding: 0 10px 0 16px;
+    height: 56px;
+    padding: 0 9px 0 14px;
   }
 
   .nav.desktop-nav {
@@ -2018,7 +2084,20 @@ kbd {
 
   .menu-toggle {
     display: block;
+    width: 38px;
+    height: 38px;
   }
+
+  .menu-toggle span {
+    left: 10px;
+    right: 10px;
+  }
+
+  .menu-toggle span:first-child { top: 14px; }
+  .menu-toggle span:last-child { top: 22px; }
+
+  .menu-toggle.is-open span:first-child { top: 18px; }
+  .menu-toggle.is-open span:last-child { top: 18px; }
 
   .shell {
     padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
@@ -2119,7 +2198,19 @@ kbd {
 
   .mobile-menu {
     padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
-    padding-top: calc(82px + env(safe-area-inset-top));
+    padding-top: calc(78px + env(safe-area-inset-top));
+  }
+
+  .mobile-menu nav {
+    padding: 10px;
+    border-radius: 24px;
+    gap: 4px;
+  }
+
+  .mobile-menu a {
+    font-size: 17px;
+    padding: 12px 16px;
+    border-radius: 14px;
   }
 
   .section {
