@@ -9,8 +9,8 @@
     home: "Java Edition · Pumpkin (Rust)",
     about: "关于 AzureDream",
     join: "加入服务器",
-    staff: "管理团队",
-    "hall-of-fame": "名人堂"
+    staff: "运营与维护",
+    "hall-of-fame": "玩家档案"
   };
 
   let { activeNav, heroSubtitle, compactHero = false, heroTitle, heroActions, children } = $props();

@@ -5,7 +5,6 @@
     {
       key: "ai",
       tab: "AI 辅助管理",
-      index: "01",
       title: "把日常巡检交给自动化",
       description: "用 AI 辅助识别异常行为、观察服务器经济波动并整理运维日志，减少人工繁琐干预，让管理过程更客观清晰。",
       status: "辅助风控与运维",
@@ -14,16 +13,14 @@
     {
       key: "redstone",
       tab: "工业与生电",
-      index: "02",
       title: "Pumpkin 底座支撑大型工程",
       description: "服务端基于 Rust 从零编写的 Pumpkin 核心运行，摆脱传统 JVM 内存开销与 GC 停顿，适合多人生存与红石生电机器稳定运转。",
       status: "Pumpkin · Rust 驱动",
-      lines: ["无 JVM GC 卡顿抖动", "多核并发与更低内存占用", "适合长期生电与多人联机"]
+      lines: ["无 JVM GC 卡顿抖动", "多核并发与更低内存占用", "适配长期生电与多人联机"]
     },
     {
       key: "community",
       tab: "长期存档",
-      index: "03",
       title: "不急着清档的生存社区",
       description: "重视玩家的建筑心血与合作工程。无论是自己养老造景，还是和朋友联合修建大型设施，作品都会长久保留。",
       status: "稳定持续在线",
@@ -36,7 +33,11 @@
   let activeKey = $state(features[0].key);
   let tabEls = [];
 
-  const active = $derived(features.find((feature) => feature.key === activeKey) || features[0]);
+  const activeIndex = $derived(
+    Math.max(0, features.findIndex((feature) => feature.key === activeKey))
+  );
+  const active = $derived(features[activeIndex] || features[0]);
+  const activeStep = $derived(String(activeIndex + 1).padStart(2, "0"));
 
   function onTabKeydown(event, index) {
     let next;
@@ -85,7 +86,7 @@
       tabindex="0"
     >
       <div class="showcase-copy">
-        <span class="showcase-index">{active.index} / {totalCount}</span>
+        <span class="showcase-index">{activeStep} / {totalCount}</span>
         <h3>{active.title}</h3>
         <p>{active.description}</p>
       </div>
