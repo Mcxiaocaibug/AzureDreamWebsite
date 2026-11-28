@@ -37,12 +37,20 @@
             <h3>加入 QQ 社区</h3>
             <p>先加群打个招呼，群内会同步客户端版本要求、停机维护通知和日常交流信息，遇到问题也能更快找到管理。</p>
             <div class="step-actions">
-              <kbd>{SITE.qqGroup}</kbd>
-              <a href={SITE.qqGroupUrl} class="btn" target="_blank" rel="noopener noreferrer">打开群聊 <span class="arrow" aria-hidden="true">↗</span></a>
+              <kbd translate="no">{SITE.qqGroup}</kbd>
+              <a
+                href={SITE.qqGroupUrl}
+                class="btn"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`打开群聊 ${SITE.qqGroup}（在新标签页打开）`}
+              >
+                打开群聊 <span class="arrow" aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
         </li>
-        <li class="step glass-card glass-card--interactive" data-reveal>
+        <li class="step glass-card glass-card--interactive" data-reveal style="--reveal-delay: 40ms">
           <span class="step-num">STEP 02</span>
           <div>
             <span class="tag tag--muted">联机约定</span>
@@ -53,14 +61,14 @@
             </div>
           </div>
         </li>
-        <li class="step glass-card glass-card--interactive" data-reveal>
+        <li class="step glass-card glass-card--interactive" data-reveal style="--reveal-delay: 80ms">
           <span class="step-num">STEP 03</span>
           <div>
             <span class="tag tag--muted">服务器地址</span>
             <h3>在客户端中添加服务器</h3>
             <p>打开 Minecraft Java 版，进入「多人游戏」→「添加服务器」，填入下方地址即可连接。</p>
             <div class="step-actions">
-              <kbd>{SITE.serverAddress}</kbd>
+              <kbd translate="no">{SITE.serverAddress}</kbd>
               <CopyAddressButton />
             </div>
           </div>

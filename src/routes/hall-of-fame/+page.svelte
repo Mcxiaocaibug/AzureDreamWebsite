@@ -29,12 +29,22 @@
 
       <article class="legend glass-panel" data-reveal>
         <div class="avatar-frame avatar-frame--gold">
-          <img src="/images/staff/rmanagarmr.png" alt="RManagarmr" width="112" height="112" loading="lazy" decoding="async" />
+          <img
+            src="/images/staff/rmanagarmr.png"
+            alt="RManagarmr 的头像"
+            width="112"
+            height="112"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div>
-          <span class="crown"><img src="/images/crown.svg" alt="" width="14" height="14" /> 创始人 · 1000 天在线</span>
-          <h3>RManagarmr</h3>
-          <p class="honor">FIRST · 1000 DAYS ONLINE</p>
+          <span class="crown">
+            <img src="/images/crown.svg" alt="" width="14" height="14" decoding="async" />
+            <span>创始人 · 1000 天在线</span>
+          </span>
+          <h3 translate="no">RManagarmr</h3>
+          <p class="honor" translate="no">FIRST · 1000 DAYS ONLINE</p>
           <p>AzureDream 的创始人之一，也是服务器首位累计在线达到 1000 天的玩家。从最初的落脚点开始，一直陪伴并维护着这个长期存档。</p>
         </div>
       </article>
