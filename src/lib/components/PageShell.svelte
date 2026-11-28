@@ -22,42 +22,42 @@
   <SiteHeader active={activeNav} />
 
   <main id="main-content" tabindex="-1">
-    <section class="hero" class:hero--compact={compactHero}>
+    <section class="hero" class:hero--compact={compactHero} aria-labelledby="hero-title">
       <div class="shell">
         <div class="hero-card glass-panel" class:hero-card--split={!compactHero}>
           <div class="hero-main">
             <div class="hero-meta" data-reveal>
               <span class="hero-brand-pill">
                 <img src="/images/logo-icon.png" alt="" width="20" height="20" decoding="async" />
-                {heroTags[activeNav] || SITE.name}
+                <span>{heroTags[activeNav] || SITE.name}</span>
               </span>
               {#if !compactHero}
                 <span class="tag tag--pill">QQ 群 {SITE.qqGroup}</span>
               {/if}
             </div>
-            <h1 class="hero-title" data-reveal style="--reveal-delay: 40ms">{@render heroTitle()}</h1>
+            <h1 id="hero-title" class="hero-title" data-reveal style="--reveal-delay: 40ms">{@render heroTitle()}</h1>
             <p class="hero-sub" data-reveal style="--reveal-delay: 80ms">{heroSubtitle}</p>
             {#if heroActions}{@render heroActions()}{/if}
           </div>
 
           {#if !compactHero}
-            <aside class="hero-connect-card" data-reveal style="--reveal-delay: 120ms" aria-label="服务器连接信息">
+            <section class="hero-connect-card" data-reveal style="--reveal-delay: 120ms" aria-label="服务器连接信息">
               <div class="connect-head">
-                <span class="connect-status"><span class="dot" aria-hidden="true"></span> SERVER ONLINE</span>
-                <span class="connect-core">Pumpkin · Rust</span>
+                <span class="connect-status"><span class="dot" aria-hidden="true"></span><span translate="no">SERVER ONLINE</span></span>
+                <span class="connect-core" translate="no">Pumpkin · Rust</span>
               </div>
               <div class="connect-addr">
                 <span>服务器地址</span>
-                <strong>{SITE.serverAddress}</strong>
+                <strong translate="no">{SITE.serverAddress}</strong>
               </div>
               <div class="connect-actions">
                 <CopyAddressButton />
               </div>
               <div class="connect-foot">
-                <span>Java Edition</span>
+                <span translate="no">Java Edition</span>
                 <span>长期存档 · 24/7</span>
               </div>
-            </aside>
+            </section>
           {/if}
         </div>
       </div>
