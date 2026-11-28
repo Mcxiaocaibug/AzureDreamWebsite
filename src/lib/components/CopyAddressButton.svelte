@@ -1,7 +1,8 @@
 <script>
   import { onDestroy } from "svelte";
+  import { SITE } from "$lib/site";
 
-  const ADDRESS = "miku.click:10669";
+  let { address = SITE.serverAddress } = $props();
 
   let buttonText = $state("复制地址");
   let statusText = $state("");
@@ -50,18 +51,18 @@
   async function handleCopy() {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(ADDRESS);
+        await navigator.clipboard.writeText(address);
         setCopiedState();
         return;
       }
-      const copied = fallbackCopyText(ADDRESS);
+      const copied = fallbackCopyText(address);
       if (copied) {
         setCopiedState();
         return;
       }
       setErrorState();
     } catch {
-      const copied = fallbackCopyText(ADDRESS);
+      const copied = fallbackCopyText(address);
       if (copied) {
         setCopiedState();
         return;

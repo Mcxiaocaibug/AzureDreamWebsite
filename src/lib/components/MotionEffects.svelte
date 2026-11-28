@@ -72,17 +72,22 @@
     };
 
     /* ---------- Reveal 观察器 + 落停标记 ---------- */
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8%", threshold: 0.06 }
-    );
+    const observeReveal = (rootMargin, threshold) =>
+      new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin, threshold }
+      );
+
+    /* 首屏元素（尤其是贴近底部的 .hero-foot）不使用底部负裁剪，避免在首屏内无法触发显现 */
+    const heroObserver = observeReveal("0px", 0.01);
+    const observer = observeReveal("0px 0px -8%", 0.06);
 
     const markSettled = (event) => {
       /* transitionend 会从子元素（.char / .panel-line 等）冒泡上来，只处理自身 */
@@ -95,10 +100,11 @@
 
     if (animated) {
       revealItems.forEach((item) => {
-        observer.observe(item);
+        (item.closest(".hero") ? heroObserver : observer).observe(item);
         item.addEventListener("transitionend", markSettled);
       });
       cleanups.push(() => {
+        heroObserver.disconnect();
         observer.disconnect();
         revealItems.forEach((item) => item.removeEventListener("transitionend", markSettled));
       });

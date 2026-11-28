@@ -1,7 +1,8 @@
+import { SITE } from "$lib/site";
+
 export const prerender = true;
 
-const BASE = "https://azuredream.netlify.app";
-const LAST_MODIFIED = "2026-03-03";
+const LAST_MODIFIED = "2026-11-28";
 
 const pages = [
   { path: "/", changefreq: "weekly", priority: "1" },
@@ -15,7 +16,7 @@ export function GET() {
   const urls = pages
     .map(
       (page) =>
-        `  <url>\n    <loc>${BASE}${page.path}</loc>\n    <lastmod>${LAST_MODIFIED}</lastmod>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${SITE.url}${page.path}</loc>\n    <lastmod>${LAST_MODIFIED}</lastmod>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>`
     )
     .join("\n");
 

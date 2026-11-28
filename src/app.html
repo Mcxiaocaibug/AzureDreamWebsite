@@ -3,9 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#03060e" />
     <meta name="robots" content="index, follow" />
     <link rel="icon" href="/images/logo.png" />
+    <link rel="apple-touch-icon" href="/images/logo.png" />
+    <noscript>
+      <style>
+        [data-reveal],
+        .metrics > div,
+        .showcase .panel-line {
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+        [data-reveal] .section-title {
+          letter-spacing: 0.02em;
+        }
+      </style>
+    </noscript>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

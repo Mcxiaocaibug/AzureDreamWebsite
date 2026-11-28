@@ -9,12 +9,31 @@
   ];
 
   let menuOpen = $state(false);
+  let toggleEl;
 
   $effect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
     return () => document.body.classList.remove("menu-open");
   });
+
+  $effect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 901px)");
+    const onMediaChange = (event) => {
+      if (event.matches) menuOpen = false;
+    };
+    desktopQuery.addEventListener("change", onMediaChange);
+    return () => desktopQuery.removeEventListener("change", onMediaChange);
+  });
+
+  function onWindowKeydown(event) {
+    if (menuOpen && event.key === "Escape") {
+      menuOpen = false;
+      toggleEl?.focus();
+    }
+  }
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <header class="site-header">
   <div class="shell header-inner">
@@ -35,6 +54,7 @@
     </nav>
 
     <button
+      bind:this={toggleEl}
       type="button"
       class="menu-toggle"
       class:is-open={menuOpen}

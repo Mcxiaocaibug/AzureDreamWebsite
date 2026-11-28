@@ -1,10 +1,11 @@
 <script>
-  const SITE = "https://azuredream.netlify.app";
-  const IMAGE = `${SITE}/images/logo.png`;
+  import { SITE } from "$lib/site";
+
+  const IMAGE = `${SITE.url}/images/logo.png`;
 
   let { title, description, path, ogTitle = title, ogDescription = description } = $props();
 
-  const canonical = $derived(path === "/" ? SITE : SITE + path);
+  const canonical = $derived(path === "/" ? SITE.url : SITE.url + path);
 </script>
 
 <svelte:head>

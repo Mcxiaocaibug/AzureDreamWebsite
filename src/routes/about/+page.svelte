@@ -5,7 +5,7 @@
 
 <Seo
   title="服务器简介 - AzureDream"
-  description="了解 AzureDream 的起点、长期世界理念，以及 AI、Leaves 与社区共创如何塑造这座服务器。"
+  description="了解 AzureDream 的起点、长期世界理念，以及 AI、Pumpkin 与社区共创如何塑造这座服务器。"
   ogDescription="了解 AzureDream 的故事与愿景。"
   path="/about"
 />
@@ -24,7 +24,7 @@
       </aside>
       <div class="prose-body" data-reveal style="--reveal-delay: 90ms">
         <p class="lede">AzureDream 从一个很简单的愿望开始：做一座不会催促玩家的服务器，让每个人都能按照自己的节奏，把<em>短暂灵感</em>变成长期存在的作品。</p>
-        <p>我们喜欢养老生存的从容，也尊重生电玩家对精确与规模的追求。因此服务器选择 Leaves 高性能内核，并持续针对红石机器、区块加载与多人协作进行调校。</p>
+        <p>我们喜欢养老生存的从容，也尊重生电玩家对精确与规模的追求。因此服务器采用基于 Rust 从零构建的 Pumpkin 高性能底座，摆脱传统 JVM 负担与 GC 卡顿，为红石工程、区块加载与多人协作提供更轻快稳定的支撑。</p>
         <p>AI 并不是吸引眼球的装饰。它更像世界背后的守夜人：帮助识别异常、观察经济、整理重复事务，让管理团队把时间留给真正需要判断和温度的事情。</p>
 
         <blockquote class="pull-quote">

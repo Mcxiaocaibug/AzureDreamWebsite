@@ -6,6 +6,9 @@
   <title>页面未找到 - AzureDream</title>
 </svelte:head>
 
+<div class="ambient" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div>
+
 <div class="error-shell">
   <span class="label label--center">ERROR · {page.status}</span>
   <h1>这片区块尚未生成</h1>

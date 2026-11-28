@@ -1,4 +1,5 @@
 <script>
+  import { SITE } from "$lib/site";
   import MotionEffects from "./MotionEffects.svelte";
   import SiteFooter from "./SiteFooter.svelte";
   import SiteHeader from "./SiteHeader.svelte";
@@ -45,7 +46,7 @@
         <div class="hero-foot" data-reveal style="--reveal-delay: 340ms">
           <div class="hero-addr">
             <span class="dot"></span>
-            JAVA · <strong>miku.click:10669</strong>
+            JAVA · <strong>{SITE.serverAddress}</strong>
           </div>
           <span class="scroll-hint">SCROLL</span>
         </div>

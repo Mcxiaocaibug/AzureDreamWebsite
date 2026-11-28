@@ -14,9 +14,9 @@
       tab: "工业与生电",
       index: "02",
       title: "复杂机器，也能从容运转",
-      description: "基于 Leaves 内核的性能调校，为红石、生电和大型工程提供稳定底座，让每一次脉冲都准时抵达。",
-      status: "Leaves · TPS Stable",
-      lines: ["主线程负载平稳", "区块队列同步", "红石时序正常"]
+      description: "基于 Rust 构建的 Pumpkin 高性能底座，摆脱传统 JVM 与 GC 停顿束缚，为红石、生电与大型工程提供低延迟、高并发的稳定支撑。",
+      status: "Pumpkin · Rust Native",
+      lines: ["Rust 并发调度平稳", "告别 GC 停顿抖动", "区块与红石响应稳定"]
     },
     {
       key: "community",

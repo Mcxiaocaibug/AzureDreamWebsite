@@ -2,6 +2,7 @@
   import FeatureShowcase from "$lib/components/FeatureShowcase.svelte";
   import PageShell from "$lib/components/PageShell.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import { SITE } from "$lib/site";
 </script>
 
 <Seo
@@ -41,7 +42,7 @@
             <h3>加入社区</h3>
             <p>进入 QQ 群，与在线玩家相遇，也让我们认识你。</p>
           </div>
-          <span class="arrival-state">974782827</span>
+          <span class="arrival-state">{SITE.qqGroup}</span>
         </li>
         <li data-reveal style="--reveal-delay: 80ms">
           <span class="arrival-num">02</span>
@@ -74,7 +75,7 @@
 
       <div class="metrics" data-reveal>
         <div><strong>24 / 7</strong><span>世界持续在线</span></div>
-        <div><strong>Leaves</strong><span>高性能服务端核心</span></div>
+        <div><strong>Pumpkin</strong><span>Rust 原生服务端底座</span></div>
         <div><strong>AI Native</strong><span>智能维护体系</span></div>
         <div><strong>Long-term</strong><span>长期存档理念</span></div>
       </div>
@@ -89,7 +90,7 @@
           <h2 class="section-title">每一次登录，<br />都在续写同一个世界</h2>
         </div>
         <div class="story-copy" data-reveal style="--reveal-delay: 120ms">
-          <p>在这里，效率不是为了更快毕业，而是为了有更多时间去建造、交流和发现。AI 与高性能内核藏在幕后，玩家的故事永远站在前台。</p>
+          <p>在这里，效率不是为了更快毕业，而是为了有更多时间去建造、交流和发现。AI 与 Rust 高性能底座藏在幕后，玩家的故事永远站在前台。</p>
           <a href="/hall-of-fame">翻阅世界档案 <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -102,7 +103,7 @@
       <h2 class="cta-title">下一座地标，<br />也许由<em>你</em>建成。</h2>
       <div class="hero-actions">
         <a href="/join" class="btn">立即加入 <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://qm.qq.com/q/yTFgbREpDW" class="btn btn--ghost" target="_blank" rel="noopener noreferrer">先去社区看看</a>
+        <a href={SITE.qqGroupUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">先去社区看看</a>
       </div>
     </div>
   </section>

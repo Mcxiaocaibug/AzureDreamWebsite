@@ -1,6 +1,7 @@
 <script>
   import PageShell from "$lib/components/PageShell.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import { SITE } from "$lib/site";
 
   const people = [
     { name: "RManagarmr", role: "WORLD OPERATOR", image: "/images/staff/rmanagarmr.png", description: "负责服务器日常运营、长期规划与世界秩序，让每一次更新都有清晰的方向。" },
@@ -54,6 +55,6 @@
   </section>
 
   <section class="cta-final">
-    <div class="shell" data-reveal><span class="label label--center">Join The Crew</span><h2 class="cta-title">愿意为世界多做一点？<br /><em>和我们聊聊。</em></h2><div class="hero-actions"><a href="https://qm.qq.com/q/yTFgbREpDW" class="btn" target="_blank" rel="noopener noreferrer">加入社区 <span class="arrow">↗</span></a></div></div>
+    <div class="shell" data-reveal><span class="label label--center">Join The Crew</span><h2 class="cta-title">愿意为世界多做一点？<br /><em>和我们聊聊。</em></h2><div class="hero-actions"><a href={SITE.qqGroupUrl} class="btn" target="_blank" rel="noopener noreferrer">加入社区 <span class="arrow">↗</span></a></div></div>
   </section>
 </PageShell>

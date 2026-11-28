@@ -2,6 +2,7 @@
   import CopyAddressButton from "$lib/components/CopyAddressButton.svelte";
   import PageShell from "$lib/components/PageShell.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import { SITE } from "$lib/site";
 </script>
 
 <Seo
@@ -28,7 +29,7 @@
       <ol class="steps">
         <li class="step" data-reveal>
           <span class="step-num">01</span>
-          <div><span class="label label--bare">COMMUNITY</span><h3>加入 QQ 社区</h3><p>先和我们打个招呼。群内会发布版本信息、维护公告和近期活动，也方便遇到问题时快速找到人。</p><div class="step-actions"><kbd>974782827</kbd><a href="https://qm.qq.com/q/yTFgbREpDW" class="btn" target="_blank" rel="noopener noreferrer">打开群聊 <span class="arrow">↗</span></a></div></div>
+          <div><span class="label label--bare">COMMUNITY</span><h3>加入 QQ 社区</h3><p>先和我们打个招呼。群内会发布版本信息、维护公告和近期活动，也方便遇到问题时快速找到人。</p><div class="step-actions"><kbd>{SITE.qqGroup}</kbd><a href={SITE.qqGroupUrl} class="btn" target="_blank" rel="noopener noreferrer">打开群聊 <span class="arrow">↗</span></a></div></div>
         </li>
         <li class="step" data-reveal>
           <span class="step-num">02</span>
@@ -36,7 +37,7 @@
         </li>
         <li class="step" data-reveal>
           <span class="step-num">03</span>
-          <div><span class="label label--bare">CONNECT</span><h3>添加服务器</h3><p>打开 Minecraft Java 版，进入「多人游戏」并添加下面的地址。首次进入后，出生点会告诉你接下来该去哪里。</p><div class="step-actions"><kbd>miku.click:10669</kbd><CopyAddressButton /></div></div>
+          <div><span class="label label--bare">CONNECT</span><h3>添加服务器</h3><p>打开 Minecraft Java 版，进入「多人游戏」并添加下面的地址。首次进入后，出生点会告诉你接下来该去哪里。</p><div class="step-actions"><kbd>{SITE.serverAddress}</kbd><CopyAddressButton /></div></div>
         </li>
       </ol>
     </div>
@@ -45,8 +46,8 @@
   <section class="join-status">
     <div class="shell" data-reveal>
       <span><i></i> SERVER READY</span>
-      <strong>miku.click:10669</strong>
-      <p>JAVA EDITION · LEAVES KERNEL</p>
+      <strong>{SITE.serverAddress}</strong>
+      <p>JAVA EDITION · PUMPKIN · RUST</p>
     </div>
   </section>
 </PageShell>

@@ -4,6 +4,8 @@
    ============================================================ */
 
 :root {
+  color-scheme: dark;
+
   /* 色彩 */
   --bg: #03060e;
   --bg-raise: #070d1c;
@@ -44,6 +46,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgba(116, 189, 244, 0.24) var(--bg);
+  scrollbar-width: thin;
 }
 
 body {
@@ -445,11 +449,11 @@ body.menu-open .site-header {
   transform-origin: left;
 }
 
-.nav a[aria-current="page"] {
+.nav a[aria-current="page"]:not(.nav-cta) {
   color: var(--ink);
 }
 
-.nav a[aria-current="page"]::after {
+.nav a[aria-current="page"]:not(.nav-cta)::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -472,7 +476,8 @@ body.menu-open .site-header {
     transform 0.3s var(--ease-out);
 }
 
-.nav .nav-cta:hover {
+.nav .nav-cta:hover,
+.nav .nav-cta[aria-current="page"] {
   background: var(--azure);
   color: #04101f;
 }
@@ -1359,7 +1364,6 @@ body.menu-open {
 
 .steps {
   list-style: none;
-  counter-reset: step;
   border-top: 1px solid var(--line);
 }
 
@@ -1653,7 +1657,7 @@ kbd {
 }
 
 .archive-line i:last-of-type {
-  background: linear-gradient(to right, rgba(116, 189, 244, 0.5), transparent);
+  background: linear-gradient(to left, rgba(116, 189, 244, 0.5), transparent);
 }
 
 /* ---------- 内页：团队 ---------- */
@@ -1860,7 +1864,14 @@ kbd {
 }
 
 .footer-meta .netlify img {
-  opacity: 0.6;
+  width: auto;
+  height: 14px;
+  opacity: 0.65;
+  transition: opacity 0.3s;
+}
+
+.footer-meta .netlify:hover img {
+  opacity: 0.95;
 }
 
 /* ---------- 标题逐字雾散 ---------- */
@@ -1895,11 +1906,40 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-title .char,
-  .cta-title .char {
+  .cta-title .char,
+  .metrics > div,
+  .showcase .panel-line {
     opacity: 1;
     transform: none;
     filter: none;
     transition: none;
+  }
+
+  [data-reveal] .section-title {
+    letter-spacing: 0.02em;
+    transition: none;
+  }
+
+  .stars,
+  .stars::after,
+  .aurora span,
+  .mist,
+  .hero-horizon::before,
+  .hero-glow,
+  .hero-emblem::before,
+  .hero-emblem::after,
+  .hero-emblem img,
+  .dot,
+  .join-status span i,
+  .scroll-hint::after,
+  .cta-final::before,
+  .legend::before,
+  .avatar-ring::before,
+  .showcase-body,
+  .section-title em,
+  .hero-title em,
+  .cta-title em {
+    animation: none;
   }
 }
 
@@ -2046,6 +2086,12 @@ kbd {
 }
 
 /* ---------- 响应式 ---------- */
+
+@media (min-width: 901px) {
+  .mobile-menu {
+    display: none;
+  }
+}
 
 @media (max-width: 900px) {
   .section {
