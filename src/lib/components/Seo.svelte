@@ -5,7 +5,7 @@
 
   let { title, description, path, ogTitle = title, ogDescription = description } = $props();
 
-  const canonical = $derived(path === "/" ? SITE.url : SITE.url + path);
+  const canonical = $derived(SITE.url + path);
 </script>
 
 <svelte:head>

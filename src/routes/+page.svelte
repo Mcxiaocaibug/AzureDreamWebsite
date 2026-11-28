@@ -63,7 +63,7 @@
             <h3>加入 QQ 群</h3>
             <p>进群打个招呼，查看当前支持的 Minecraft 版本、维护公告与群友分享。</p>
           </div>
-          <span class="arrival-state">群号 <span translate="no">{SITE.qqGroup}</span></span>
+          <span class="arrival-state" translate="no">群号 {SITE.qqGroup}</span>
         </li>
         <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 60ms">
           <div>

@@ -63,24 +63,19 @@
   }
 
   async function handleCopy() {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
         await navigator.clipboard.writeText(address);
         setCopiedState();
         return;
+      } catch {
+        // Fall through to execCommand fallback if Clipboard API rejects.
       }
-      const copied = fallbackCopyText(address);
-      if (copied) {
-        setCopiedState();
-        return;
-      }
-      setErrorState();
-    } catch {
-      const copied = fallbackCopyText(address);
-      if (copied) {
-        setCopiedState();
-        return;
-      }
+    }
+
+    if (fallbackCopyText(address)) {
+      setCopiedState();
+    } else {
       setErrorState();
     }
   }

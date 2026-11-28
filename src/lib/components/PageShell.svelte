@@ -32,7 +32,7 @@
                 <span>{heroTags[activeNav] || SITE.name}</span>
               </span>
               {#if !compactHero}
-                <span class="tag tag--pill">QQ 群 {SITE.qqGroup}</span>
+                <span class="tag tag--pill" translate="no">QQ 群 {SITE.qqGroup}</span>
               {/if}
             </div>
             <h1 id="hero-title" class="hero-title" data-reveal style="--reveal-delay: 40ms">{@render heroTitle()}</h1>
