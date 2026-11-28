@@ -44,22 +44,22 @@
       </div>
       <div class="values">
         <article class="value glass-card glass-card--interactive" data-reveal>
-          <i>01</i>
+          <i aria-hidden="true">01</i>
           <h3>长期存档</h3>
           <p>珍惜大家花时间做出来的建筑与工程，尽量避免无意义的清档重置。</p>
         </article>
         <article class="value glass-card glass-card--interactive" data-reveal style="--reveal-delay: 40ms">
-          <i>02</i>
+          <i aria-hidden="true">02</i>
           <h3>性能优先</h3>
           <p>依托 Pumpkin Rust 底座与合理调度，尽量减少卡顿对红石和联机的干扰。</p>
         </article>
         <article class="value glass-card glass-card--interactive" data-reveal style="--reveal-delay: 80ms">
-          <i>03</i>
+          <i aria-hidden="true">03</i>
           <h3>规则克制</h3>
           <p>只保留必要的共识规则，重要调整前在群内说明并接受大家讨论。</p>
         </article>
         <article class="value glass-card glass-card--interactive" data-reveal style="--reveal-delay: 120ms">
-          <i>04</i>
+          <i aria-hidden="true">04</i>
           <h3>务实运维</h3>
           <p>AI 与脚本负责巡检预警，涉及玩家的实际处理始终由真人团队沟通决定。</p>
         </article>

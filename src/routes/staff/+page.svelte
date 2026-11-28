@@ -52,10 +52,17 @@
         {#each people as person, index (person.name)}
           <article class="person glass-card glass-card--interactive" data-reveal style="--reveal-delay: {index * 50}ms">
             <div class="avatar-frame">
-              <img src={person.image} alt={person.name} width="72" height="72" loading="lazy" decoding="async" />
+              <img
+                src={person.image}
+                alt={`${person.name} 的头像`}
+                width="72"
+                height="72"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <p class="role">{person.role}</p>
-            <h3>{person.name}</h3>
+            <h3 translate="no">{person.name}</h3>
             <p>{person.description}</p>
           </article>
         {/each}
@@ -71,21 +78,21 @@
       </div>
       <ol class="index-list">
         <li class="index-item glass-card glass-card--interactive" data-reveal>
-          <span class="index-num">01</span>
+          <span class="index-num" aria-hidden="true">01</span>
           <div class="index-body">
             <h3>先沟通再处理</h3>
             <p>涉及玩法或规则改动前先听取群内意见，减少拍脑袋决定。</p>
           </div>
         </li>
         <li class="index-item glass-card glass-card--interactive" data-reveal style="--reveal-delay: 40ms">
-          <span class="index-num">02</span>
+          <span class="index-num" aria-hidden="true">02</span>
           <div class="index-body">
             <h3>处理过程透明</h3>
             <p>封禁、回档或停机维护都会在群内说明具体原因，避免信息黑箱。</p>
           </div>
         </li>
         <li class="index-item glass-card glass-card--interactive" data-reveal style="--reveal-delay: 80ms">
-          <span class="index-num">03</span>
+          <span class="index-num" aria-hidden="true">03</span>
           <div class="index-body">
             <h3>权限克制使用</h3>
             <p>管理权限只用来排查故障和维护秩序，不干涉正常的生存游戏体验。</p>
@@ -103,7 +110,15 @@
           <p class="cta-desc">欢迎直接进群和我们聊一聊你的想法。</p>
         </div>
         <div class="hero-actions">
-          <a href={SITE.qqGroupUrl} class="btn" target="_blank" rel="noopener noreferrer">加入 QQ 群 <span class="arrow" aria-hidden="true">↗</span></a>
+          <a
+            href={SITE.qqGroupUrl}
+            class="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`加入 QQ 群 ${SITE.qqGroup}（在新标签页打开）`}
+          >
+            加入 QQ 群 <span class="arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     </div>

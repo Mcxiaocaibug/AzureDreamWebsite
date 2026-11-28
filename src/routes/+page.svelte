@@ -39,7 +39,7 @@
 
       <div class="metrics" data-reveal>
         <div class="glass-card glass-card--interactive"><strong>24 / 7</strong><span>全天候稳定在线</span></div>
-        <div class="glass-card glass-card--interactive"><strong>Pumpkin</strong><span>Rust 原生服务端底座</span></div>
+        <div class="glass-card glass-card--interactive"><strong translate="no">Pumpkin</strong><span>Rust 原生服务端底座</span></div>
         <div class="glass-card glass-card--interactive"><strong>AI 辅助</strong><span>异常识别与巡检</span></div>
         <div class="glass-card glass-card--interactive"><strong>长期存档</strong><span>非必要不清档重置</span></div>
       </div>
@@ -63,7 +63,7 @@
             <h3>加入 QQ 群</h3>
             <p>进群打个招呼，查看当前支持的 Minecraft 版本、维护公告与群友分享。</p>
           </div>
-          <span class="arrival-state">群号 {SITE.qqGroup}</span>
+          <span class="arrival-state">群号 <span translate="no">{SITE.qqGroup}</span></span>
         </li>
         <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 60ms">
           <div>
@@ -77,9 +77,9 @@
           <div>
             <span class="arrival-num">STEP 03</span>
             <h3>添加服务器</h3>
-            <p>在 Java 版多人游戏中添加 {SITE.serverAddress}，进服后按出生点提示开始。</p>
+            <p>在 Java 版多人游戏中添加 <span translate="no">{SITE.serverAddress}</span>，进服后按出生点提示开始。</p>
           </div>
-          <a href="/join" class="arrival-link"><span>查看详细指引</span><span aria-hidden="true">↗</span></a>
+          <a href="/join" class="arrival-link"><span>查看详细指引</span><span class="arrow" aria-hidden="true">↗</span></a>
         </li>
       </ol>
     </div>
@@ -109,7 +109,15 @@
         </div>
         <div class="hero-actions">
           <a href="/join" class="btn">查看加入方式 <span class="arrow" aria-hidden="true">↗</span></a>
-          <a href={SITE.qqGroupUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+          <a
+            href={SITE.qqGroupUrl}
+            class="btn btn--ghost"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`加入 QQ 群 ${SITE.qqGroup}（在新标签页打开）`}
+          >
+            加入 QQ 群
+          </a>
         </div>
       </div>
     </div>
