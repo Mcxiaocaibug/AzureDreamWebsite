@@ -1,4 +1,6 @@
 <script>
+  import { tick } from "svelte";
+
   let { active } = $props();
 
   const navItems = [
@@ -10,9 +12,13 @@
 
   let menuOpen = $state(false);
   let toggleEl;
+  let linkEls = [];
 
   $effect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
+    if (menuOpen) {
+      tick().then(() => linkEls[0]?.focus());
+    }
     return () => document.body.classList.remove("menu-open");
   });
 
@@ -31,6 +37,13 @@
       toggleEl?.focus();
     }
   }
+
+  function onBackdropClick(event) {
+    if (event.target === event.currentTarget) {
+      menuOpen = false;
+      toggleEl?.focus();
+    }
+  }
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
@@ -38,7 +51,7 @@
 <header class="site-header">
   <div class="shell header-inner">
     <a href="/" class="brand" aria-label="AzureDream 首页" onclick={() => (menuOpen = false)}>
-      <img src="/images/logo.png" alt="" />
+      <img src="/images/logo-icon.png" alt="" width="28" height="28" decoding="async" />
       <span class="brand-name">AZUREDREAM</span>
     </a>
 
@@ -69,10 +82,19 @@
   </div>
 </header>
 
-<div id="mobile-navigation" class="mobile-menu" class:is-open={menuOpen} aria-hidden={!menuOpen}>
+<div
+  id="mobile-navigation"
+  class="mobile-menu"
+  class:is-open={menuOpen}
+  role="presentation"
+  aria-hidden={!menuOpen}
+  inert={!menuOpen || undefined}
+  onclick={onBackdropClick}
+>
   <nav class="shell" aria-label="移动端导航">
     {#each [...navItems, { key: "join", href: "/join", label: "加入世界" }] as item, index (item.key)}
       <a
+        bind:this={linkEls[index]}
         href={item.href}
         aria-current={item.key === active ? "page" : undefined}
         onclick={() => (menuOpen = false)}

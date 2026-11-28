@@ -12,19 +12,21 @@
 ## 技术栈
 
 - **Svelte 5 + SvelteKit**：全站静态预渲染（`@sveltejs/adapter-static`），无服务端依赖
-- **自托管字体**：Noto Serif SC / JetBrains Mono 通过 `@fontsource` 按 unicode-range 分包加载，无需访问 Google Fonts
+- **WebGL2 着色器背景**：内置 Shadertoy [7clyWX](https://www.shadertoy.com/view/7clyWX)（*Iridescent Liquid Chrome*）程序化流光背景，支持自适应分辨率与降级回退
+- **自托管字体**：JetBrains Mono 通过 `@fontsource` 按 unicode-range 分包加载，无需访问外部字体服务
 
 ## 项目结构
 
 - `src/routes/`：页面路由（主页、简介、加入、名人堂、团队）与 robots.txt / sitemap.xml 端点
-- `src/lib/components/`：公共组件（导航、页框、页脚、动效、复制地址按钮、特色展示、SEO）
-- `src/app.css`：全站设计系统样式
+- `src/lib/site.js`：站点域名、服务器地址与社区群号集中配置
+- `src/lib/components/`：公共组件（着色器背景、悬浮胶囊导航、页框、页脚、动效、复制地址按钮、特色展示、SEO）
+- `src/app.css`：全站圆角液态玻璃设计系统样式
 - `static/images/`：静态资源
 
-- **现代化设计**: 采用最新的网页设计技术
-- **动态效果**: 包含动态着色器、毛玻璃效果和流畅动画
-- **响应式布局**: 适配所有设备尺寸
-- **多页面结构**: 完整的网站功能
+- **液态玻璃界面**: 高透磨砂、方向受光斜角边框与悬浮胶囊导航
+- **动态着色器背景**: 实时 WebGL2 Iridescent Liquid Chrome 渲染并支持减弱动效偏好
+- **响应式与无障碍**: 适配桌面/平板/手机多端，支持键盘导航与跳过链接
+- **多页面结构**: 主页、简介、加入指南、名人堂与团队完整路由
 
 Tips : 我爱你Tanzeus,我爱你Suttanfix
 

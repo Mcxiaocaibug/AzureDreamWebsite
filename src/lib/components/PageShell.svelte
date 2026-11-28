@@ -1,56 +1,66 @@
 <script>
   import { SITE } from "$lib/site";
+  import CopyAddressButton from "./CopyAddressButton.svelte";
   import MotionEffects from "./MotionEffects.svelte";
   import SiteFooter from "./SiteFooter.svelte";
   import SiteHeader from "./SiteHeader.svelte";
 
-  const heroLabels = {
-    home: "AzureDream — A World Beyond The Horizon",
-    about: "About · AzureDream",
-    join: "Enter · The World",
-    staff: "People · Behind The World",
-    "hall-of-fame": "Archive · Of Legends"
+  const heroTags = {
+    home: "Java Edition · Pumpkin (Rust)",
+    about: "关于 AzureDream",
+    join: "加入服务器",
+    staff: "管理团队",
+    "hall-of-fame": "名人堂"
   };
 
   let { activeNav, heroSubtitle, compactHero = false, heroTitle, heroActions, children } = $props();
 </script>
 
 <div class="site-frame">
+  <a href="#main-content" class="skip-link">跳到主要内容</a>
   <MotionEffects />
-  <div class="ambient" aria-hidden="true"></div>
-  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="stars" aria-hidden="true"></div>
-  <div class="mist" aria-hidden="true"></div>
-  <div class="cursor-glow" aria-hidden="true"></div>
-  <div class="scroll-progress" aria-hidden="true"></div>
   <SiteHeader active={activeNav} />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero" class:hero--compact={compactHero}>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-horizon" aria-hidden="true"></div>
-
-      <div class="shell hero-shell">
-        <div class="hero-emblem" aria-hidden="true" data-reveal>
-          <img src="/images/logo.png" alt="" />
-        </div>
-        <span class="label label--center" data-reveal style="--reveal-delay: 60ms">
-          {heroLabels[activeNav] || "AzureDream"}
-        </span>
-        <h1 class="hero-title" data-reveal style="--reveal-delay: 140ms">{@render heroTitle()}</h1>
-        <p class="hero-sub" data-reveal style="--reveal-delay: 220ms">{heroSubtitle}</p>
-        {#if heroActions}{@render heroActions()}{/if}
-      </div>
-
-      {#if !compactHero}
-        <div class="hero-foot" data-reveal style="--reveal-delay: 340ms">
-          <div class="hero-addr">
-            <span class="dot"></span>
-            JAVA · <strong>{SITE.serverAddress}</strong>
+      <div class="shell">
+        <div class="hero-card glass-panel" class:hero-card--split={!compactHero}>
+          <div class="hero-main">
+            <div class="hero-meta" data-reveal>
+              <span class="hero-brand-pill">
+                <img src="/images/logo-icon.png" alt="" width="20" height="20" decoding="async" />
+                {heroTags[activeNav] || SITE.name}
+              </span>
+              {#if !compactHero}
+                <span class="tag tag--pill">QQ 群 {SITE.qqGroup}</span>
+              {/if}
+            </div>
+            <h1 class="hero-title" data-reveal style="--reveal-delay: 40ms">{@render heroTitle()}</h1>
+            <p class="hero-sub" data-reveal style="--reveal-delay: 80ms">{heroSubtitle}</p>
+            {#if heroActions}{@render heroActions()}{/if}
           </div>
-          <span class="scroll-hint">SCROLL</span>
+
+          {#if !compactHero}
+            <aside class="hero-connect-card" data-reveal style="--reveal-delay: 120ms" aria-label="服务器连接信息">
+              <div class="connect-head">
+                <span class="connect-status"><span class="dot" aria-hidden="true"></span> SERVER ONLINE</span>
+                <span class="connect-core">Pumpkin · Rust</span>
+              </div>
+              <div class="connect-addr">
+                <span>服务器地址</span>
+                <strong>{SITE.serverAddress}</strong>
+              </div>
+              <div class="connect-actions">
+                <CopyAddressButton />
+              </div>
+              <div class="connect-foot">
+                <span>Java Edition</span>
+                <span>长期存档 · 24/7</span>
+              </div>
+            </aside>
+          {/if}
         </div>
-      {/if}
+      </div>
     </section>
 
     {@render children()}

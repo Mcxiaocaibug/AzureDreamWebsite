@@ -6,59 +6,80 @@
 </script>
 
 <Seo
-  title="AzureDream - AI驱动的未来级Minecraft服务器"
-  description="AzureDream - 面向长期生存、工业生电与社区共创的 AI 驱动 Minecraft 服务器。"
-  ogDescription="来自蔚蓝未来，一座由玩家与 AI 共同维护的长期 Minecraft 世界。"
+  title="AzureDream - AI 驱动的 Minecraft 服务器"
+  description="AzureDream - 面向长期生存与红石生电的 Minecraft Java 版服务器，采用 Pumpkin (Rust) 底座与 AI 辅助运维。"
+  ogDescription="面向长期生存与红石生电的 Minecraft Java 版服务器。"
   path="/"
 />
 
 <PageShell
   activeNav="home"
-  heroSubtitle="没有喧闹的规则堆叠，只有稳定运行的机器、长久保存的作品，以及一群认真生活在方块世界里的人。"
+  heroSubtitle="面向长期生存与红石生电玩家。采用基于 Rust 的 Pumpkin 高性能底座，搭配 AI 自动化辅助运维，保留稳定、顺滑的游戏体验。"
 >
-  {#snippet heroTitle()}由 AI 驱动的<br />Minecraft 世界{/snippet}
+  {#snippet heroTitle()}由 AI 驱动的<br />Minecraft 服务器{/snippet}
 
   {#snippet heroActions()}
-    <div class="hero-actions" data-reveal style="--reveal-delay: 300ms">
-      <a href="/join" class="btn">进入世界 <span class="arrow" aria-hidden="true">↗</span></a>
-      <a href="/about" class="btn btn--ghost">阅读我们的故事</a>
+    <div class="hero-actions" data-reveal style="--reveal-delay: 110ms">
+      <a href="/join" class="btn">加入服务器 <span class="arrow" aria-hidden="true">↗</span></a>
+      <a href="/about" class="btn btn--ghost">服务器简介</a>
     </div>
   {/snippet}
 
   <section class="section">
     <div class="shell">
-      <div class="section-head section-head--split" data-reveal>
+      <div class="section-head section-head--split glass-card" data-reveal>
         <div>
-          <span class="label">Arrival Sequence</span>
-          <h2 class="section-title">三步，抵达蔚蓝世界</h2>
+          <span class="tag">核心特点</span>
+          <h2 class="section-title">服务端特性与运行架构</h2>
         </div>
-        <p class="section-note">从认识社区到第一次踏上出生点，我们把加入过程做得简单而清晰。</p>
+        <p class="section-note">从底层服务端核心到日常管理方式，围绕低延迟、少卡顿和长期留存设计。</p>
+      </div>
+
+      <FeatureShowcase />
+
+      <div class="metrics" data-reveal>
+        <div class="glass-card glass-card--interactive"><strong>24 / 7</strong><span>全天候稳定在线</span></div>
+        <div class="glass-card glass-card--interactive"><strong>Pumpkin</strong><span>Rust 原生服务端底座</span></div>
+        <div class="glass-card glass-card--interactive"><strong>AI 辅助</strong><span>异常识别与巡检</span></div>
+        <div class="glass-card glass-card--interactive"><strong>长期存档</strong><span>非必要不清档重置</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <div class="section-head section-head--split glass-card" data-reveal>
+        <div>
+          <span class="tag">快速上手</span>
+          <h2 class="section-title">三步开始游戏</h2>
+        </div>
+        <p class="section-note">不需要繁琐的表格审核，先加群了解当前版本，再复制地址连接即可。</p>
       </div>
 
       <ol class="arrival-list">
-        <li data-reveal>
-          <span class="arrival-num">01</span>
+        <li class="glass-card glass-card--interactive" data-reveal>
           <div>
-            <h3>加入社区</h3>
-            <p>进入 QQ 群，与在线玩家相遇，也让我们认识你。</p>
+            <span class="arrival-num">STEP 01</span>
+            <h3>加入 QQ 群</h3>
+            <p>进群打个招呼，查看当前支持的 Minecraft 版本、维护公告与群友分享。</p>
           </div>
-          <span class="arrival-state">{SITE.qqGroup}</span>
+          <span class="arrival-state">群号 {SITE.qqGroup}</span>
         </li>
-        <li data-reveal style="--reveal-delay: 80ms">
-          <span class="arrival-num">02</span>
+        <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 60ms">
           <div>
-            <h3>读懂共识</h3>
-            <p>了解长期存档的边界与社区约定，尊重每一份创造。</p>
+            <span class="arrival-num">STEP 02</span>
+            <h3>了解群规</h3>
+            <p>遵守基本联机约定：不破坏他人建筑、不恶意卡服，大型工程提前沟通。</p>
           </div>
-          <span class="arrival-state">Community First</span>
+          <span class="arrival-state">简单好记 · 互相尊重</span>
         </li>
-        <li data-reveal style="--reveal-delay: 160ms">
-          <span class="arrival-num">03</span>
+        <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 120ms">
           <div>
-            <h3>连接世界</h3>
-            <p>复制地址，在 Java 版多人游戏中添加 AzureDream。</p>
+            <span class="arrival-num">STEP 03</span>
+            <h3>添加服务器</h3>
+            <p>在 Java 版多人游戏中添加 {SITE.serverAddress}，进服后按出生点提示开始。</p>
           </div>
-          <a href="/join" class="arrival-link">查看加入指南 ↗</a>
+          <a href="/join" class="arrival-link">查看详细指引 ↗</a>
         </li>
       </ol>
     </div>
@@ -66,44 +87,30 @@
 
   <section class="section">
     <div class="shell">
-      <div class="section-head" data-reveal>
-        <span class="label">What Lives Inside</span>
-        <h2 class="section-title">世界为什么值得久留</h2>
-      </div>
-
-      <FeatureShowcase />
-
-      <div class="metrics" data-reveal>
-        <div><strong>24 / 7</strong><span>世界持续在线</span></div>
-        <div><strong>Pumpkin</strong><span>Rust 原生服务端底座</span></div>
-        <div><strong>AI Native</strong><span>智能维护体系</span></div>
-        <div><strong>Long-term</strong><span>长期存档理念</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="shell">
-      <div class="story-layout">
-        <div data-reveal>
-          <span class="label">A Living Archive</span>
-          <h2 class="section-title">每一次登录，<br />都在续写同一个世界</h2>
+      <div class="story-layout glass-panel" data-reveal>
+        <div>
+          <span class="tag">名人堂</span>
+          <h2 class="section-title">记录长期留在这里的玩家</h2>
         </div>
-        <div class="story-copy" data-reveal style="--reveal-delay: 120ms">
-          <p>在这里，效率不是为了更快毕业，而是为了有更多时间去建造、交流和发现。AI 与 Rust 高性能底座藏在幕后，玩家的故事永远站在前台。</p>
-          <a href="/hall-of-fame">翻阅世界档案 <span class="arrow" aria-hidden="true">↗</span></a>
+        <div class="story-copy">
+          <p>除了正在运转的机器与建筑作品，我们也把从早期一起走过来的老玩家和贡献者记在名人堂里。</p>
+          <a href="/hall-of-fame" class="btn btn--ghost">查看名人堂 <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
   </section>
 
   <section class="cta-final">
-    <div class="shell" data-reveal>
-      <span class="label label--center">The World Is Online</span>
-      <h2 class="cta-title">下一座地标，<br />也许由<em>你</em>建成。</h2>
-      <div class="hero-actions">
-        <a href="/join" class="btn">立即加入 <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href={SITE.qqGroupUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">先去社区看看</a>
+    <div class="shell">
+      <div class="cta-box glass-panel" data-reveal>
+        <div>
+          <h2 class="cta-title">准备好上线了吗？</h2>
+          <p class="cta-desc">查看完整加服步骤、服务器地址和 QQ 群入口，随时欢迎新朋友。</p>
+        </div>
+        <div class="hero-actions">
+          <a href="/join" class="btn">查看加入方式 <span class="arrow" aria-hidden="true">↗</span></a>
+          <a href={SITE.qqGroupUrl} class="btn btn--ghost" target="_blank" rel="noopener noreferrer">加入 QQ 群</a>
+        </div>
       </div>
     </div>
   </section>

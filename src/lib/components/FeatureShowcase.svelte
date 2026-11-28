@@ -1,31 +1,33 @@
 <script>
+  import { SITE } from "$lib/site";
+
   const features = [
     {
       key: "ai",
-      tab: "AI 智能管理",
+      tab: "AI 辅助管理",
       index: "01",
-      title: "让世界自己保持秩序",
-      description: "AI 辅助识别异常行为、观察经济波动，并把重复的维护工作留给自动化。玩家只需要专注于创造。",
-      status: "AI System · Observing",
-      lines: ["行为模型在线", "经济曲线稳定", "异常事件 0"]
+      title: "把日常巡检交给自动化",
+      description: "用 AI 辅助识别异常行为、观察服务器经济波动并整理运维日志，减少人工繁琐干预，让管理过程更客观清晰。",
+      status: "辅助风控与运维",
+      lines: ["异常行为辅助识别", "游戏内经济均衡观察", "常规运维与日志自动汇总"]
     },
     {
       key: "redstone",
       tab: "工业与生电",
       index: "02",
-      title: "复杂机器，也能从容运转",
-      description: "基于 Rust 构建的 Pumpkin 高性能底座，摆脱传统 JVM 与 GC 停顿束缚，为红石、生电与大型工程提供低延迟、高并发的稳定支撑。",
-      status: "Pumpkin · Rust Native",
-      lines: ["Rust 并发调度平稳", "告别 GC 停顿抖动", "区块与红石响应稳定"]
+      title: "Pumpkin 底座支撑大型工程",
+      description: "服务端基于 Rust 从零编写的 Pumpkin 核心运行，摆脱传统 JVM 内存开销与 GC 停顿，适合多人生存与红石生电机器稳定运转。",
+      status: "Pumpkin · Rust 驱动",
+      lines: ["无 JVM GC 卡顿抖动", "多核并发与更低内存占用", "适合长期生电与多人联机"]
     },
     {
       key: "community",
-      tab: "长期社区",
+      tab: "长期存档",
       index: "03",
-      title: "世界会更新，故事不会清零",
-      description: "我们珍惜长期存档、共同建设与人与人之间的连接。每座建筑，都能成为下一位玩家的地标。",
-      status: "Community · Always On",
-      lines: ["长期存档守护", "玩家共同治理", "新的故事正在发生"]
+      title: "不急着清档的生存社区",
+      description: "重视玩家的建筑心血与合作工程。无论是自己养老造景，还是和朋友联合修建大型设施，作品都会长久保留。",
+      status: "稳定持续在线",
+      lines: ["非必要不重置存档", `QQ 群 ${SITE.qqGroup} 日常交流`, "大型工程与邻里提前协商"]
     }
   ];
 
@@ -34,7 +36,6 @@
 
   const active = $derived(features.find((feature) => feature.key === activeKey) || features[0]);
 
-  /* 标准 tablist 键盘交互：方向键循环，Home/End 跳转（roving tabindex） */
   function onTabKeydown(event, index) {
     let next;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -54,7 +55,7 @@
   }
 </script>
 
-<div class="showcase" data-reveal>
+<div class="showcase glass-panel" data-reveal>
   <div class="showcase-tabs" role="tablist" aria-label="服务器特色">
     {#each features as feature, index (feature.key)}
       <button
@@ -82,13 +83,13 @@
       tabindex="0"
     >
       <div class="showcase-copy">
-        <span class="showcase-index">Feature / {active.index} — 03</span>
+        <span class="showcase-index">{active.index} / 03</span>
         <h3>{active.title}</h3>
         <p>{active.description}</p>
       </div>
 
       <div class="showcase-panel">
-        <span class="panel-status"><span class="dot"></span> {active.status}</span>
+        <span class="panel-status"><span class="dot" aria-hidden="true"></span> {active.status}</span>
         {#each active.lines as line (line)}
           <span class="panel-line">{line}</span>
         {/each}
