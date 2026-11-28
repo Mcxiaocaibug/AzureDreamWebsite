@@ -9,8 +9,17 @@ uniform vec3 iResolution;
 uniform vec4 iMouse;
 
 flat out vec4 vEnvRot;
+out vec3 vRay;
 
 #define ENV_ROT 1.40
+#define CAM_TILT -0.39
+
+const float CAM_YAW = CAM_TILT;
+const float CAM_PITCH = -CAM_TILT * 0.55;
+const vec3 CAM_RO = vec3(sin(CAM_YAW) * 3.6, sin(CAM_PITCH) * 3.6, cos(CAM_YAW) * cos(CAM_PITCH) * 3.6);
+const vec3 CAM_FW = normalize(-CAM_RO);
+const vec3 CAM_RI = normalize(cross(CAM_FW, vec3(0.0, 1.0, 0.0)));
+const vec3 CAM_UP = cross(CAM_RI, CAM_FW);
 
 void main() {
   float mouseOffset = (iMouse.x > 0.0) ? ((iMouse.x / max(iResolution.x, 1.0)) - 0.5) * 6.2831853 : 0.0;
@@ -18,6 +27,11 @@ void main() {
   float s = sin(angle);
   float c = cos(angle);
   vEnvRot = vec4(c, -s, s, c);
+
+  float minRes = max(min(iResolution.x, iResolution.y), 1.0);
+  vec2 uv = 0.5 * aPosition * (iResolution.xy / minRes);
+  vRay = CAM_FW * 2.45 + CAM_RI * (uv.x * 1.45) + CAM_UP * (uv.y * 1.45);
+
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
@@ -34,6 +48,7 @@ uniform int iFrame;
 uniform vec4 iMouse;
 
 flat in vec4 vEnvRot;
+in vec3 vRay;
 out vec4 fragColorOut;
 
 // Geometry & Animation
@@ -60,8 +75,17 @@ out vec4 fragColorOut;
 
 const float CA_S = sin(CASCADE_ANGLE);
 const float CA_C = cos(CASCADE_ANGLE);
-const mat2 CA_ROT = mat2(CA_C, -CA_S, CA_S, CA_C);
+const mat2 Q_MAT = mat2(
+  CA_C * FOLD_SCALE * SCALE_X,
+  -CA_S * FOLD_SCALE * SCALE_Y,
+  CA_S * FOLD_SCALE * SCALE_X,
+  CA_C * FOLD_SCALE * SCALE_Y
+);
 const float LIP_K = 0.19 / max(0.75, FOLD_AMP * 0.75 + OVERHANG * 0.65);
+
+const float CAM_YAW = CAM_TILT;
+const float CAM_PITCH = -CAM_TILT * 0.55;
+const vec3 CAM_RO = vec3(sin(CAM_YAW) * 3.6, sin(CAM_PITCH) * 3.6, cos(CAM_YAW) * cos(CAM_PITCH) * 3.6);
 
 float silkTube(float x, float steep) {
   float s = sin(x + steep * sin(x));
@@ -71,9 +95,7 @@ float silkTube(float x, float steep) {
 float map(vec3 p) {
   float t = iTime * SPEED;
 
-  vec2 q = CA_ROT * (p.xy * FOLD_SCALE);
-  q.x *= SCALE_X;
-  q.y *= SCALE_Y;
+  vec2 q = Q_MAT * p.xy;
 
   q.x += S_CURVE * (
     0.72 * sin(q.y * 1.15 + 0.45 + t * 0.35) +
@@ -169,7 +191,7 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   vec3 hitDir = normalize(P + R * tHit);
 
   hitDir.xz = envRotMat * hitDir.xz;
-  vec3 d = normalize(R);
+  vec3 d = R;
   d.xz = envRotMat * d.xz;
 
   float k = 11.5 / (1.0 + rough * 2.2);
@@ -265,9 +287,9 @@ vec3 thinFilmIridescence(float ndotv, float filmThickness) {
   return mix(vec3(0.88), 0.40 + 1.15 * irid, 0.58);
 }
 
-float march(vec3 ro, vec3 rd, float tMin, float tMax, int maxSteps) {
+float march(vec3 ro, vec3 rd, float tMin, float prevTInit, float tMax, int maxSteps) {
   float t = tMin;
-  float prevT = t;
+  float prevT = prevTInit;
   for (int i = ZERO; i < 96; i++) {
     if (i >= maxSteps) break;
     float d = map(ro + rd * t);
@@ -289,17 +311,6 @@ float march(vec3 ro, vec3 rd, float tMin, float tMax, int maxSteps) {
   return -1.0;
 }
 
-void getCameraRay(vec2 fc, out vec3 ro, out vec3 rd) {
-  vec2 uv = (fc - 0.5 * iResolution.xy) / min(iResolution.x, iResolution.y);
-  const float yaw = CAM_TILT;
-  const float pitch = -CAM_TILT * 0.55;
-  ro = vec3(sin(yaw) * 3.6, sin(pitch) * 3.6, cos(yaw) * cos(pitch) * 3.6);
-  vec3 fw = normalize(-ro);
-  vec3 ri = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
-  vec3 up = cross(ri, fw);
-  rd = normalize(fw * 2.45 + ri * (uv.x * 1.45) + up * (uv.y * 1.45));
-}
-
 vec3 acesFilm(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
@@ -308,19 +319,20 @@ vec3 toneMap(vec3 hdr) {
   vec3 scaled = max(hdr, vec3(0.0)) * EXPOSURE;
   vec3 aces = acesFilm(scaled);
   float lum = max(dot(scaled, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
-  vec3 huePreserved = scaled / (1.0 + lum * 0.78);
-  vec3 col = mix(aces, clamp(huePreserved, 0.0, 1.0), 0.36);
+  float peak = max(scaled.r, max(scaled.g, scaled.b));
+  vec3 huePreserved = scaled / (1.0 + max(lum * 0.85, peak * 0.95));
+  vec3 col = mix(aces, clamp(huePreserved, 0.0, 1.0), 0.40);
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = clamp(mix(vec3(luma), col, 1.15), 0.0, 1.0);
   col = pow(col, vec3(1.0 / 2.2));
   vec3 softCurve = col * col * (3.0 - 2.0 * col);
   col = mix(col, softCurve, 0.24);
-  return col * 0.96 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
+  return col * 0.95 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
 }
 
-vec3 shadePixel(vec2 fc, mat2 envRotMat) {
-  vec3 ro, rd;
-  getCameraRay(fc, ro, rd);
+vec3 shadePixel(mat2 envRotMat) {
+  vec3 ro = CAM_RO;
+  vec3 rd = normalize(vRay);
 
   const float hMax = 1.12 * FOLD_AMP + 0.05;
   float t1 = -1.0;
@@ -328,7 +340,7 @@ vec3 shadePixel(vec2 fc, mat2 envRotMat) {
     float tStart = max(0.2, (hMax - ro.z) / rd.z);
     float tEnd = min(10.5, (-hMax - ro.z) / rd.z + 0.55);
     if (tStart < tEnd) {
-      t1 = march(ro, rd, tStart, tEnd, 88);
+      t1 = march(ro, rd, tStart, tStart, tEnd, 88);
     }
   }
   if (t1 < 0.0) {
@@ -359,8 +371,11 @@ vec3 shadePixel(vec2 fc, mat2 envRotMat) {
   vec3 bounceOrigin = P1 + N1 * 0.024;
   if (R1.z < 0.48 || bounceOrigin.z < hMax * 0.82) {
     float t2Max = (R1.z > 0.08) ? min(3.5, (hMax - bounceOrigin.z) / R1.z) : 3.5;
-    if (t2Max > 0.02 && map(bounceOrigin) > 0.0005) {
-      t2 = march(bounceOrigin, R1, 0.0, t2Max, 22);
+    if (t2Max > 0.02) {
+      float dBounce0 = map(bounceOrigin);
+      if (dBounce0 >= 0.0012 && dBounce0 < t2Max) {
+        t2 = march(bounceOrigin, R1, dBounce0, 0.0, t2Max, 21);
+      }
     }
   }
 
@@ -390,14 +405,9 @@ vec3 shadePixel(vec2 fc, mat2 envRotMat) {
   return max(col, vec3(0.0));
 }
 
-void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  mat2 envRotMat = mat2(vEnvRot.xy, vEnvRot.zw);
-  vec3 hdr = shadePixel(fragCoord, envRotMat);
-  fragColor = vec4(toneMap(hdr), 1.0);
-}
-
 void main() {
-  mainImage(fragColorOut, gl_FragCoord.xy);
+  mat2 envRotMat = mat2(vEnvRot.xy, vEnvRot.zw);
+  fragColorOut = vec4(toneMap(shadePixel(envRotMat)), 1.0);
 }`;
 
   let canvas;

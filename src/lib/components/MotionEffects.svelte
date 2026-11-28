@@ -32,6 +32,7 @@
     let layoutEpoch = 0;
     let isScrolled = header?.classList.contains("is-scrolled") ?? false;
     let effectCleanups = [];
+    let markItemVisible = (item) => item.classList.add("is-visible");
     const activeGlints = new Set();
     const glintStates = [];
 
@@ -136,7 +137,7 @@
         }
       }
       for (const item of passed) {
-        item.classList.add("is-visible");
+        markItemVisible(item);
       }
     };
 
@@ -149,6 +150,7 @@
     const teardownEffects = () => {
       cancelAnimationFrame(revealSweepRaf);
       revealSweepRaf = 0;
+      markItemVisible = (item) => item.classList.add("is-visible");
       stopGlintLoop();
       glintStates.length = 0;
       effectCleanups.forEach((cleanup) => cleanup());
@@ -164,32 +166,65 @@
       }
 
       if (typeof IntersectionObserver === "function") {
-        const observeReveal = (rootMargin, threshold) =>
-          new IntersectionObserver(
-            (entries, obs) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
-                  entry.target.classList.add("is-visible");
-                  obs.unobserve(entry.target);
-                }
-              }
-            },
-            { rootMargin, threshold }
-          );
+        const heroRemaining = new Set();
+        const bodyRemaining = new Set();
+        let heroObserver = null;
+        let observer = null;
 
-        const heroObserver = observeReveal("0px", 0.01);
-        const observer = observeReveal("0px 0px -4% 0px", 0.01);
+        markItemVisible = (item) => {
+          item.classList.add("is-visible");
+          if (heroObserver && heroRemaining.delete(item)) {
+            heroObserver.unobserve(item);
+            if (heroRemaining.size === 0) {
+              heroObserver.disconnect();
+              heroObserver = null;
+            }
+          }
+          if (observer && bodyRemaining.delete(item)) {
+            observer.unobserve(item);
+            if (bodyRemaining.size === 0) {
+              observer.disconnect();
+              observer = null;
+            }
+          }
+        };
+
+        const onIntersect = (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
+              markItemVisible(entry.target);
+            }
+          }
+        };
 
         for (const item of revealItems) {
-          if (!item.classList.contains("is-visible")) {
-            (item.closest(".hero") ? heroObserver : observer).observe(item);
+          if (item.classList.contains("is-visible")) continue;
+          if (item.closest(".hero")) {
+            if (!heroObserver) {
+              heroObserver = new IntersectionObserver(onIntersect, { rootMargin: "0px", threshold: 0.01 });
+            }
+            heroRemaining.add(item);
+            heroObserver.observe(item);
+          } else {
+            if (!observer) {
+              observer = new IntersectionObserver(onIntersect, {
+                rootMargin: "0px 0px -4% 0px",
+                threshold: 0.01
+              });
+            }
+            bodyRemaining.add(item);
+            observer.observe(item);
           }
         }
         schedulePassedRevealSweep();
 
         effectCleanups.push(() => {
-          heroObserver.disconnect();
-          observer.disconnect();
+          heroRemaining.clear();
+          bodyRemaining.clear();
+          heroObserver?.disconnect();
+          observer?.disconnect();
+          heroObserver = null;
+          observer = null;
         });
       } else {
         revealItems.forEach((item) => item.classList.add("is-visible"));
