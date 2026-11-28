@@ -10,10 +10,11 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
 
-    const REST_X = 20;
-    const REST_Y = 0;
+    const REST_X = 22;
+    const REST_Y = 6;
     const FOLLOW_SPEED = 16;
     const RETURN_SPEED = 6.5;
+    const SETTLE_EPS = 0.04;
 
     let scrollRaf = 0;
     let glintRaf = 0;
@@ -56,7 +57,7 @@
         const dx = state.targetX - state.currentX;
         const dy = state.targetY - state.currentY;
 
-        if (Math.abs(dx) < 0.06 && Math.abs(dy) < 0.06) {
+        if (Math.abs(dx) < SETTLE_EPS && Math.abs(dy) < SETTLE_EPS) {
           state.currentX = state.targetX;
           state.currentY = state.targetY;
           if (!state.hovering) {

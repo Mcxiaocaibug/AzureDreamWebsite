@@ -2,8 +2,22 @@
   import { onMount } from "svelte";
 
   const VERTEX_SHADER = `#version 300 es
+precision highp float;
+
 in vec2 aPosition;
+uniform vec3 iResolution;
+uniform vec4 iMouse;
+
+flat out vec4 vEnvRot;
+
+#define ENV_ROT 1.40
+
 void main() {
+  float mouseOffset = (iMouse.x > 0.0) ? ((iMouse.x / max(iResolution.x, 1.0)) - 0.5) * 6.2831853 : 0.0;
+  float angle = ENV_ROT + mouseOffset;
+  float s = sin(angle);
+  float c = cos(angle);
+  vEnvRot = vec4(c, -s, s, c);
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
@@ -19,6 +33,7 @@ uniform float iTime;
 uniform int iFrame;
 uniform vec4 iMouse;
 
+flat in vec4 vEnvRot;
 out vec4 fragColorOut;
 
 // Geometry & Animation
@@ -35,7 +50,6 @@ out vec4 fragColorOut;
 #define S_CURVE 0.84
 
 // Shading & Studio Lighting
-#define ENV_ROT 1.40
 #define EXPOSURE 0.75
 #define SATIN_ROUGH 0.07
 #define IRIDESCENCE 0.32
@@ -48,11 +62,6 @@ const float CA_S = sin(CASCADE_ANGLE);
 const float CA_C = cos(CASCADE_ANGLE);
 const mat2 CA_ROT = mat2(CA_C, -CA_S, CA_S, CA_C);
 const float LIP_K = 0.19 / max(0.75, FOLD_AMP * 0.75 + OVERHANG * 0.65);
-
-mat2 rot2(float a) {
-  float s = sin(a), c = cos(a);
-  return mat2(c, -s, s, c);
-}
 
 float silkTube(float x, float steep) {
   float s = sin(x + steep * sin(x));
@@ -107,9 +116,15 @@ float map(vec3 p) {
 }
 
 vec3 calcNormal(vec3 p, float eps) {
+  const vec3 TET[4] = vec3[4](
+    vec3( 0.57735027, -0.57735027, -0.57735027),
+    vec3(-0.57735027, -0.57735027,  0.57735027),
+    vec3(-0.57735027,  0.57735027, -0.57735027),
+    vec3( 0.57735027,  0.57735027,  0.57735027)
+  );
   vec3 n = vec3(0.0);
   for (int i = ZERO; i < 4; i++) {
-    vec3 e = 0.57735027 * (2.0 * vec3((((i + 3) >> 1) & 1), ((i >> 1) & 1), (i & 1)) - 1.0);
+    vec3 e = TET[i];
     n += e * map(p + e * eps);
   }
   return normalize(n);
@@ -144,11 +159,6 @@ float studioStrip(vec3 d, vec3 nAxis, vec3 tAxis, float width, float lenLim, flo
   float dist = abs(dot(d, nAxis));
   float along = abs(dot(d, tAxis));
   return exp(-(dist * dist) / (w * w)) * smoothstep(lenLim, lenLim * 0.25, along) * mix(1.0, comp, 0.55);
-}
-
-mat2 getEnvRotMat() {
-  float mouseOffset = (iMouse.x > 0.0) ? ((iMouse.x / iResolution.x) - 0.5) * 6.2831853 : 0.0;
-  return rot2(ENV_ROT + mouseOffset);
 }
 
 vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRotMat) {
@@ -381,7 +391,7 @@ vec3 shadePixel(vec2 fc, mat2 envRotMat) {
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  mat2 envRotMat = getEnvRotMat();
+  mat2 envRotMat = mat2(vEnvRot.xy, vEnvRot.zw);
   vec3 hdr = shadePixel(fragCoord, envRotMat);
   fragColor = vec4(toneMap(hdr), 1.0);
 }
@@ -433,6 +443,7 @@ void main() {
     let width = 560;
     let height = 390;
     let adaptiveScale = 1.0;
+    let ceilingScale = 1.0;
     let lastVw = 0;
     let lastVh = 0;
     let resizeTimer;
@@ -444,11 +455,16 @@ void main() {
     let frameIndex = 0;
     let pausedElapsed = STATIC_TIME;
     let lastDrawTime = 0;
+    let avgDeltaMs = 16.67;
     let slowFrames = 0;
+    let fastFrames = 0;
+    let scaleCooldownFrames = 0;
+    let lastScaledUpAt = 0;
 
     let targetMouseOffset = 0.5;
     let currentMouseOffset = 0.5;
     let pointerActive = false;
+    let pointerInside = false;
 
     const createResources = () => {
       if (gl.isContextLost()) return null;
@@ -570,12 +586,20 @@ void main() {
 
       if (pointerActive && !reducedMotion.matches) {
         const diff = targetMouseOffset - currentMouseOffset;
-        if (Math.abs(diff) > 0.00025) {
-          const blend = 1 - Math.exp(-5.0 * dtSec);
+        const speed = pointerInside ? 5.5 : 2.4;
+        if (Math.abs(diff) > 0.0002) {
+          const blend = 1 - Math.exp(-speed * dtSec);
           currentMouseOffset += diff * blend;
         } else {
           currentMouseOffset = targetMouseOffset;
+          if (!pointerInside && Math.abs(currentMouseOffset - 0.5) <= 0.0002) {
+            currentMouseOffset = 0.5;
+            pointerActive = false;
+          }
         }
+      }
+
+      if (pointerActive && !reducedMotion.matches) {
         gl.uniform4f(resources.uMouse, currentMouseOffset * width, height * 0.5, 0.0, 0.0);
       } else {
         gl.uniform4f(resources.uMouse, 0.0, 0.0, 0.0, 0.0);
@@ -614,15 +638,52 @@ void main() {
       lastDrawTime = now;
       const clampedDeltaMs = Math.min(Math.max(rawDeltaMs, 1), 64);
 
-      if (frameIndex > 6 && rawDeltaMs > 28 && rawDeltaMs < 250 && adaptiveScale > 0.62) {
+      if (rawDeltaMs < 200) {
+        avgDeltaMs += (rawDeltaMs - avgDeltaMs) * 0.15;
+      }
+      if (scaleCooldownFrames > 0) {
+        scaleCooldownFrames -= 1;
+      }
+
+      if (
+        frameIndex > 8 &&
+        rawDeltaMs < 200 &&
+        avgDeltaMs > 26 &&
+        adaptiveScale > 0.62 &&
+        scaleCooldownFrames === 0
+      ) {
         slowFrames += 1;
-        if (slowFrames >= 5) {
-          adaptiveScale = Math.max(0.62, adaptiveScale - 0.12);
+        fastFrames = 0;
+        if (slowFrames >= 6) {
+          const nextScale = Math.max(0.62, adaptiveScale - 0.12);
+          if (lastScaledUpAt && now - lastScaledUpAt < 10_000) {
+            ceilingScale = nextScale;
+          }
+          adaptiveScale = nextScale;
           slowFrames = 0;
+          scaleCooldownFrames = 90;
           pendingResize = true;
         }
       } else {
-        slowFrames = 0;
+        if (avgDeltaMs <= 24) slowFrames = 0;
+        if (
+          frameIndex > 30 &&
+          rawDeltaMs < 200 &&
+          avgDeltaMs < 18.5 &&
+          adaptiveScale < ceilingScale &&
+          scaleCooldownFrames === 0
+        ) {
+          fastFrames += 1;
+          if (fastFrames >= 120) {
+            adaptiveScale = Math.min(ceilingScale, adaptiveScale + 0.08);
+            fastFrames = 0;
+            lastScaledUpAt = now;
+            scaleCooldownFrames = 240;
+            pendingResize = true;
+          }
+        } else if (avgDeltaMs >= 20) {
+          fastFrames = 0;
+        }
       }
 
       if (pendingResize) {
@@ -637,6 +698,7 @@ void main() {
     const startLoop = () => {
       if (disposed || contextLost || !resources || document.hidden) return;
       if (reducedMotion.matches) {
+        pointerInside = false;
         pointerActive = false;
         currentMouseOffset = 0.5;
         targetMouseOffset = 0.5;
@@ -675,12 +737,14 @@ void main() {
 
     const onPointerMove = (event) => {
       if (!finePointer.matches || reducedMotion.matches) return;
+      pointerInside = true;
       pointerActive = true;
       const nx = event.clientX / Math.max(window.innerWidth, 1);
       targetMouseOffset = 0.5 + (nx - 0.5) * 0.08;
     };
 
     const onPointerReset = () => {
+      pointerInside = false;
       if (pointerActive) {
         targetMouseOffset = 0.5;
       }
@@ -708,7 +772,10 @@ void main() {
         return;
       }
       frameIndex = 0;
+      avgDeltaMs = 16.67;
       slowFrames = 0;
+      fastFrames = 0;
+      scaleCooldownFrames = 0;
       lastDrawTime = 0;
       pendingResize = false;
       applyResize(true);
