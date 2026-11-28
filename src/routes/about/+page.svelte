@@ -20,9 +20,9 @@
   <section class="section">
     <div class="shell">
       <div class="prose glass-panel">
-        <aside class="prose-side" data-reveal>
+        <div class="prose-side" data-reveal>
           <span class="tag tag--pill">定位与技术选型</span>
-        </aside>
+        </div>
         <div class="prose-body" data-reveal style="--reveal-delay: 60ms">
           <p class="lede">AzureDream 希望成为一个不催促玩家的地方——不管是慢慢盖房子的养老玩家，还是折腾复杂机器的生电玩家，都能按自己的节奏玩下去。</p>
           <p>在服务端技术上，我们选用基于 Rust 从零编写的 Pumpkin 作为底座，摆脱了传统 JVM 内存开销与 GC 停顿带来的卡顿问题，为红石工程、区块加载与多人协作提供更轻快稳定的支撑。</p>

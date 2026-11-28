@@ -1,7 +1,8 @@
 <script>
+  import { afterNavigate } from "$app/navigation";
   import { tick } from "svelte";
 
-  let { active } = $props();
+  let { active = "" } = $props();
 
   const navItems = [
     { key: "home", href: "/", label: "主页" },
@@ -10,9 +11,17 @@
     { key: "staff", href: "/staff", label: "团队" }
   ];
 
+  const mobileNavItems = [...navItems, { key: "join", href: "/join", label: "加入世界" }];
+
   let menuOpen = $state(false);
+  let brandEl;
   let toggleEl;
+  let mobileMenuEl;
   let linkEls = [];
+
+  afterNavigate(() => {
+    menuOpen = false;
+  });
 
   $effect(() => {
     document.body.classList.toggle("menu-open", menuOpen);
@@ -25,16 +34,37 @@
   $effect(() => {
     const desktopQuery = window.matchMedia("(min-width: 901px)");
     const onMediaChange = (event) => {
-      if (event.matches) menuOpen = false;
+      if (event.matches && menuOpen) {
+        const wasInsideMenu = mobileMenuEl?.contains(document.activeElement);
+        menuOpen = false;
+        if (wasInsideMenu) {
+          tick().then(() => brandEl?.focus());
+        }
+      }
     };
     desktopQuery.addEventListener("change", onMediaChange);
     return () => desktopQuery.removeEventListener("change", onMediaChange);
   });
 
   function onWindowKeydown(event) {
-    if (menuOpen && event.key === "Escape") {
+    if (!menuOpen) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
       menuOpen = false;
       toggleEl?.focus();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      const lastLink = linkEls[linkEls.length - 1];
+      if (!event.shiftKey && document.activeElement === lastLink) {
+        event.preventDefault();
+        (brandEl || toggleEl)?.focus();
+      } else if (event.shiftKey && document.activeElement === brandEl) {
+        event.preventDefault();
+        lastLink?.focus();
+      }
     }
   }
 
@@ -50,9 +80,9 @@
 
 <header class="site-header">
   <div class="shell header-inner">
-    <a href="/" class="brand" aria-label="AzureDream 首页" onclick={() => (menuOpen = false)}>
+    <a bind:this={brandEl} href="/" class="brand" aria-label="AzureDream 首页" onclick={() => (menuOpen = false)}>
       <img src="/images/logo-icon.png" alt="" width="28" height="28" decoding="async" />
-      <span class="brand-name">AZUREDREAM</span>
+      <span class="brand-name" translate="no">AZUREDREAM</span>
     </a>
 
     <nav class="nav desktop-nav" aria-label="主导航">
@@ -71,28 +101,28 @@
       type="button"
       class="menu-toggle"
       class:is-open={menuOpen}
-      aria-label={menuOpen ? "关闭导航" : "打开导航"}
+      aria-label={menuOpen ? "关闭导航菜单" : "打开导航菜单"}
       aria-expanded={menuOpen}
       aria-controls="mobile-navigation"
       onclick={() => (menuOpen = !menuOpen)}
     >
-      <span></span>
-      <span></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
     </button>
   </div>
 </header>
 
 <div
+  bind:this={mobileMenuEl}
   id="mobile-navigation"
   class="mobile-menu"
   class:is-open={menuOpen}
-  role="presentation"
-  aria-hidden={!menuOpen}
+  aria-hidden={!menuOpen ? "true" : undefined}
   inert={!menuOpen || undefined}
   onclick={onBackdropClick}
 >
   <nav class="shell" aria-label="移动端导航">
-    {#each [...navItems, { key: "join", href: "/join", label: "加入世界" }] as item, index (item.key)}
+    {#each mobileNavItems as item, index (item.key)}
       <a
         bind:this={linkEls[index]}
         href={item.href}
@@ -100,7 +130,7 @@
         onclick={() => (menuOpen = false)}
         style="--menu-index: {index}"
       >
-        <span>0{index + 1}</span>
+        <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         {item.label}
       </a>
     {/each}

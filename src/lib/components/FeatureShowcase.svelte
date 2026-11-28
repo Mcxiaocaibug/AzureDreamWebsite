@@ -31,6 +31,8 @@
     }
   ];
 
+  const totalCount = String(features.length).padStart(2, "0");
+
   let activeKey = $state(features[0].key);
   let tabEls = [];
 
@@ -83,13 +85,13 @@
       tabindex="0"
     >
       <div class="showcase-copy">
-        <span class="showcase-index">{active.index} / 03</span>
+        <span class="showcase-index">{active.index} / {totalCount}</span>
         <h3>{active.title}</h3>
         <p>{active.description}</p>
       </div>
 
       <div class="showcase-panel">
-        <span class="panel-status"><span class="dot" aria-hidden="true"></span> {active.status}</span>
+        <span class="panel-status"><span class="dot" aria-hidden="true"></span><span>{active.status}</span></span>
         {#each active.lines as line (line)}
           <span class="panel-line">{line}</span>
         {/each}
