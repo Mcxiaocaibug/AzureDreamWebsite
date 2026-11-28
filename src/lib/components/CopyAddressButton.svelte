@@ -58,8 +58,13 @@
     clearTimeout(resetTimer);
     buttonText = "复制地址";
     isCopied = false;
-    statusText = `复制失败，请手动复制 ${address}`;
+    statusText = "复制失败，请手动复制";
     isError = true;
+
+    resetTimer = setTimeout(() => {
+      statusText = "";
+      isError = false;
+    }, 4000);
   }
 
   async function handleCopy() {

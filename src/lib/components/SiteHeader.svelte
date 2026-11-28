@@ -121,14 +121,13 @@
   inert={!menuOpen || undefined}
   onclick={onBackdropClick}
 >
-  <nav class="shell" aria-label="移动端导航">
+  <nav aria-label="移动端导航">
     {#each mobileNavItems as item, index (item.key)}
       <a
         bind:this={linkEls[index]}
         href={item.href}
         aria-current={item.key === active ? "page" : undefined}
         onclick={() => (menuOpen = false)}
-        style="--menu-index: {index}"
       >
         <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         {item.label}
