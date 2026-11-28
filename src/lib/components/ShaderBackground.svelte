@@ -513,8 +513,12 @@ void main() {
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
       }
 
-      gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      // 单管线专用画布：初始化时绑定 program 与 VAO，避免每帧重复切换 GL 状态
+      gl.useProgram(program);
+
+      const uMouse = gl.getUniformLocation(program, "iMouse");
+      gl.uniform4f(uMouse, 0.0, 0.0, 0.0, 0.0);
 
       return {
         program,
@@ -523,7 +527,8 @@ void main() {
         uResolution: gl.getUniformLocation(program, "iResolution"),
         uTime: gl.getUniformLocation(program, "iTime"),
         uFrame: gl.getUniformLocation(program, "iFrame"),
-        uMouse: gl.getUniformLocation(program, "iMouse")
+        uMouse,
+        lastMouseX: 0
       };
     };
 
@@ -570,6 +575,10 @@ void main() {
       }
       if (sizeChanged || forceViewport) {
         gl.viewport(0, 0, width, height);
+        if (resources && !gl.isContextLost()) {
+          gl.uniform3f(resources.uResolution, width, height, 1.0);
+          resources.lastMouseX = -1;
+        }
       }
       pendingResize = false;
       return sizeChanged;
@@ -578,9 +587,6 @@ void main() {
     const drawFrame = (elapsedSec, dtSec = 1 / 60) => {
       if (disposed || contextLost || !resources || gl.isContextLost()) return false;
 
-      gl.useProgram(resources.program);
-      gl.bindVertexArray(resources.vao);
-      gl.uniform3f(resources.uResolution, width, height, 1.0);
       gl.uniform1f(resources.uTime, elapsedSec);
       gl.uniform1i(resources.uFrame, frameIndex);
 
@@ -600,8 +606,13 @@ void main() {
       }
 
       if (pointerActive && !reducedMotion.matches) {
-        gl.uniform4f(resources.uMouse, currentMouseOffset * width, height * 0.5, 0.0, 0.0);
-      } else {
+        const nextMouseX = currentMouseOffset * width;
+        if (nextMouseX !== resources.lastMouseX) {
+          resources.lastMouseX = nextMouseX;
+          gl.uniform4f(resources.uMouse, nextMouseX, height * 0.5, 0.0, 0.0);
+        }
+      } else if (resources.lastMouseX !== 0) {
+        resources.lastMouseX = 0;
         gl.uniform4f(resources.uMouse, 0.0, 0.0, 0.0, 0.0);
       }
 
