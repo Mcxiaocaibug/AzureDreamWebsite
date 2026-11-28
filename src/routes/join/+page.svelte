@@ -49,7 +49,7 @@
             <h3>阅读群内规则</h3>
             <p>规则不多，核心是尊重他人的存档成果：不偷窃、不破坏建筑、不故意建造恶意卡服机器，大型工程提前和附近玩家沟通。</p>
             <div class="step-actions">
-              <span class="step-check"><i></i> 用清晰的共识维护联机秩序</span>
+              <span class="step-check"><i aria-hidden="true"></i><span>用清晰的共识维护联机秩序</span></span>
             </div>
           </div>
         </li>
@@ -72,9 +72,9 @@
   <section class="join-status">
     <div class="shell">
       <div class="join-status-card glass-panel" data-reveal>
-        <span class="join-status-badge"><i></i> SERVER ONLINE</span>
-        <strong>{SITE.serverAddress}</strong>
-        <span class="join-status-meta">Java Edition · Pumpkin (Rust)</span>
+        <span class="join-status-badge"><i aria-hidden="true"></i><span translate="no">SERVER ONLINE</span></span>
+        <strong translate="no">{SITE.serverAddress}</strong>
+        <span class="join-status-meta" translate="no">Java Edition · Pumpkin (Rust)</span>
       </div>
     </div>
   </section>

@@ -16,7 +16,7 @@
   activeNav="home"
   heroSubtitle="面向长期生存与红石生电玩家。采用基于 Rust 的 Pumpkin 高性能底座，搭配 AI 自动化辅助运维，保留稳定、顺滑的游戏体验。"
 >
-  {#snippet heroTitle()}由 AI 驱动的<br />Minecraft 服务器{/snippet}
+  {#snippet heroTitle()}由 AI 驱动的 <br />Minecraft 服务器{/snippet}
 
   {#snippet heroActions()}
     <div class="hero-actions" data-reveal style="--reveal-delay: 110ms">
@@ -79,7 +79,7 @@
             <h3>添加服务器</h3>
             <p>在 Java 版多人游戏中添加 {SITE.serverAddress}，进服后按出生点提示开始。</p>
           </div>
-          <a href="/join" class="arrival-link">查看详细指引 ↗</a>
+          <a href="/join" class="arrival-link"><span>查看详细指引</span><span aria-hidden="true">↗</span></a>
         </li>
       </ol>
     </div>
