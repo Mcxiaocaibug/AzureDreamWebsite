@@ -36,7 +36,7 @@ out vec4 fragColorOut;
 
 // Shading & Studio Lighting
 #define ENV_ROT 1.40
-#define EXPOSURE 0.78
+#define EXPOSURE 0.75
 #define SATIN_ROUGH 0.07
 #define IRIDESCENCE 0.32
 #define WARM_GOLD 1.12
@@ -164,14 +164,23 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
 
   float k = 11.5 / (1.0 + rough * 2.2);
 
-  float wCobalt = exp(k * dot(hitDir, normalize(vec3(-0.18, -0.10, 0.98))));
-  float wCyan = exp(k * dot(hitDir, normalize(vec3( 0.45, -0.32, 0.83))));
-  float wTealTop = exp(k * dot(hitDir, normalize(vec3(-0.12, 0.65, 0.75))));
-  float wGold = exp(k * dot(hitDir, normalize(vec3( 0.52, 0.46, 0.72))));
-  float wAmberLo = exp(k * dot(hitDir, normalize(vec3( 0.05, -0.62, 0.78))));
-  float wRed = exp(k * dot(hitDir, normalize(vec3(-0.62, 0.24, 0.75))));
-  float wCrimsonC = exp(k * dot(hitDir, normalize(vec3(-0.38, 0.08, 0.92))));
-  float wViolet = exp(k * dot(hitDir, normalize(vec3(-0.55, -0.52, 0.65))));
+  const vec3 dirCobalt = normalize(vec3(-0.18, -0.10, 0.98));
+  const vec3 dirCyan = normalize(vec3( 0.45, -0.32, 0.83));
+  const vec3 dirTealTop = normalize(vec3(-0.12, 0.65, 0.75));
+  const vec3 dirGold = normalize(vec3( 0.52, 0.46, 0.72));
+  const vec3 dirAmberLo = normalize(vec3( 0.05, -0.62, 0.78));
+  const vec3 dirRed = normalize(vec3(-0.62, 0.24, 0.75));
+  const vec3 dirCrimsonC = normalize(vec3(-0.38, 0.08, 0.92));
+  const vec3 dirViolet = normalize(vec3(-0.55, -0.52, 0.65));
+
+  float wCobalt = exp(k * dot(hitDir, dirCobalt));
+  float wCyan = exp(k * dot(hitDir, dirCyan));
+  float wTealTop = exp(k * dot(hitDir, dirTealTop));
+  float wGold = exp(k * dot(hitDir, dirGold));
+  float wAmberLo = exp(k * dot(hitDir, dirAmberLo));
+  float wRed = exp(k * dot(hitDir, dirRed));
+  float wCrimsonC = exp(k * dot(hitDir, dirCrimsonC));
+  float wViolet = exp(k * dot(hitDir, dirViolet));
 
   float wSum = wCobalt + wCyan + wTealTop + wGold + wAmberLo + wRed + wCrimsonC + wViolet + 0.0001;
 
@@ -198,25 +207,28 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   float envBright = 0.28 + 1.10 * smoothstep(-0.35, 0.85, hitDir.z);
   col *= envBright;
 
+  const vec3 dirGoldPeak = normalize(vec3( 0.50, 0.44, 0.75));
+  const vec3 dirCyanPeak = normalize(vec3( 0.50, -0.30, 0.81));
+  const vec3 dirRedPeak = normalize(vec3(-0.48, 0.16, 0.86));
+
   float pS = 1.0 / (1.0 + rough * 2.4);
-  float goldPeak = pow(max(dot(hitDir, normalize(vec3( 0.50, 0.44, 0.75))), 0.0), 16.0 * pS);
-  float cyanPeak = pow(max(dot(hitDir, normalize(vec3( 0.50, -0.30, 0.81))), 0.0), 14.0 * pS);
-  float redPeak = pow(max(dot(hitDir, normalize(vec3(-0.48, 0.16, 0.86))), 0.0), 14.0 * pS);
+  float goldPeak = pow(max(dot(hitDir, dirGoldPeak), 0.0), 16.0 * pS);
+  float cyanPeak = pow(max(dot(hitDir, dirCyanPeak), 0.0), 14.0 * pS);
+  float redPeak = pow(max(dot(hitDir, dirRedPeak), 0.0), 14.0 * pS);
   col += vec3(7.5, 4.8, 0.65) * goldPeak * WARM_GOLD * (0.40 + 0.60 * crestMask);
   col += vec3(0.25, 3.40, 4.80) * cyanPeak * (0.45 + 0.55 * crestMask);
   col += vec3(4.80, 0.18, 0.22) * redPeak * (0.45 + 0.55 * crestMask);
 
-  float silverBand = studioStrip(
-    d,
-    normalize(vec3(0.74, -0.50, -0.45)),
-    normalize(vec3(0.56, 0.80, -0.20)),
-    0.080, 0.86, rough
-  );
+  const vec3 dirSilverN = normalize(vec3(0.74, -0.50, -0.45));
+  const vec3 dirSilverT = normalize(vec3(0.56, 0.80, -0.20));
+  float silverBand = studioStrip(d, dirSilverN, dirSilverT, 0.080, 0.86, rough);
   col += vec3(1.10, 1.65, 2.75) * silverBand;
 
+  const vec3 dirFlag1 = normalize(vec3( 0.28, -0.15, 0.95));
+  const vec3 dirFlag2 = normalize(vec3(-0.44, 0.28, 0.85));
   float invFw = 1.0 / (0.15 + rough * 0.16);
-  float fl1 = dot(d, normalize(vec3( 0.28, -0.15, 0.95))) * invFw;
-  float fl2 = dot(d, normalize(vec3(-0.44, 0.28, 0.85))) * invFw;
+  float fl1 = dot(d, dirFlag1) * invFw;
+  float fl2 = dot(d, dirFlag2) * invFw;
   col *= (1.0 - CONTRAST_FLAGS * 0.90 * exp(-fl1 * fl1));
   col *= (1.0 - CONTRAST_FLAGS * 0.82 * exp(-fl2 * fl2));
 
@@ -224,18 +236,12 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   vec3 glintTint1 = mix(vec3(1.0, 0.72, 0.22), sectorHue, 0.35);
   vec3 glintTint2 = mix(vec3(0.95, 0.82, 0.45), sectorHue, 0.50);
   float aaDamp = 1.0 / (1.0 + rough * 3.2);
-  float gl1 = studioStrip(
-    d,
-    normalize(vec3( 0.84, 0.42, -0.34)),
-    normalize(vec3(-0.40, 0.88, 0.25)),
-    0.042, 0.85, rough
-  );
-  float gl2 = studioStrip(
-    d,
-    normalize(vec3( 0.10, 0.92, -0.38)),
-    normalize(vec3( 0.95, -0.14, 0.26)),
-    0.038, 0.76, rough
-  );
+  const vec3 dirGlint1N = normalize(vec3( 0.84, 0.42, -0.34));
+  const vec3 dirGlint1T = normalize(vec3(-0.40, 0.88, 0.25));
+  const vec3 dirGlint2N = normalize(vec3( 0.10, 0.92, -0.38));
+  const vec3 dirGlint2T = normalize(vec3( 0.95, -0.14, 0.26));
+  float gl1 = studioStrip(d, dirGlint1N, dirGlint1T, 0.042, 0.85, rough);
+  float gl2 = studioStrip(d, dirGlint2N, dirGlint2T, 0.038, 0.76, rough);
   col += glintTint1 * 9.0 * gl1 * aaDamp * (0.55 + 0.50 * WARM_GOLD) * (0.35 + 0.65 * crestMask);
   col += glintTint2 * 7.6 * gl2 * aaDamp * (0.35 + 0.65 * crestMask);
 
@@ -292,23 +298,29 @@ vec3 toneMap(vec3 hdr) {
   vec3 scaled = max(hdr, vec3(0.0)) * EXPOSURE;
   vec3 aces = acesFilm(scaled);
   float lum = max(dot(scaled, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
-  vec3 huePreserved = scaled / (1.0 + lum * 0.68);
+  vec3 huePreserved = scaled / (1.0 + lum * 0.78);
   vec3 col = mix(aces, clamp(huePreserved, 0.0, 1.0), 0.36);
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(luma), col, 1.22);
-  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  return smoothstep(vec3(-0.012), vec3(1.012), col);
+  col = clamp(mix(vec3(luma), col, 1.15), 0.0, 1.0);
+  col = pow(col, vec3(1.0 / 2.2));
+  vec3 softCurve = col * col * (3.0 - 2.0 * col);
+  col = mix(col, softCurve, 0.24);
+  return col * 0.96 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
 }
 
 vec3 shadePixel(vec2 fc, mat2 envRotMat) {
   vec3 ro, rd;
   getCameraRay(fc, ro, rd);
 
-  const float hMax = 1.25 * FOLD_AMP + 0.10;
-  float tStart = rd.z < -0.05 ? max(0.2, (hMax - ro.z) / rd.z) : 1.0;
-  float tEnd = rd.z < -0.05 ? min(10.5, (-hMax - ro.z) / rd.z + 0.9) : 10.5;
-
-  float t1 = march(ro, rd, tStart, tEnd, 88);
+  const float hMax = 1.12 * FOLD_AMP + 0.05;
+  float t1 = -1.0;
+  if (rd.z < -0.05) {
+    float tStart = max(0.2, (hMax - ro.z) / rd.z);
+    float tEnd = min(10.5, (-hMax - ro.z) / rd.z + 0.55);
+    if (tStart < tEnd) {
+      t1 = march(ro, rd, tStart, tEnd, 88);
+    }
+  }
   if (t1 < 0.0) {
     return sampleFiniteStudio(ro, rd, 0.12, 0.5, envRotMat);
   }
@@ -407,55 +419,126 @@ void main() {
 
     if (!gl) return;
 
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) {
-      if (vs) gl.deleteShader(vs);
-      if (fs) gl.deleteShader(fs);
-      return;
-    }
-
-    const program = gl.createProgram();
-    if (!program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program);
-      return;
-    }
-
-    const vao = gl.createVertexArray();
-    const buffer = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-
-    const aPos = gl.getAttribLocation(program, "aPosition");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    const uResolution = gl.getUniformLocation(program, "iResolution");
-    const uTime = gl.getUniformLocation(program, "iTime");
-    const uFrame = gl.getUniformLocation(program, "iFrame");
-    const uMouse = gl.getUniformLocation(program, "iMouse");
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
 
     // 控制像素上限在 240k 以实现轻量 60fps 渲染，透过液态玻璃折射依然细腻
     const MAX_PIXELS = 240_000;
+    const STATIC_TIME = 4.2;
+
+    let disposed = false;
+    let contextLost = false;
+    let resources = null;
+
     let width = 560;
     let height = 390;
     let adaptiveScale = 1.0;
     let lastVw = 0;
     let lastVh = 0;
     let resizeTimer;
+    let pendingResize = false;
 
-    const applyResize = () => {
+    let rafId = 0;
+    let revealRaf = 0;
+    let hasRevealed = false;
+    let frameIndex = 0;
+    let pausedElapsed = STATIC_TIME;
+    let lastDrawTime = 0;
+    let slowFrames = 0;
+
+    let targetMouseOffset = 0.5;
+    let currentMouseOffset = 0.5;
+    let pointerActive = false;
+
+    const createResources = () => {
+      if (gl.isContextLost()) return null;
+
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      if (!vs || !fs) {
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
+        return null;
+      }
+
+      const program = gl.createProgram();
+      if (!program) {
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        return null;
+      }
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        gl.deleteProgram(program);
+        return null;
+      }
+
+      const vao = gl.createVertexArray();
+      const buffer = gl.createBuffer();
+      if (!vao || !buffer) {
+        if (buffer) gl.deleteBuffer(buffer);
+        if (vao) gl.deleteVertexArray(vao);
+        gl.deleteProgram(program);
+        return null;
+      }
+
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+      const aPos = gl.getAttribLocation(program, "aPosition");
+      if (aPos >= 0) {
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      }
+
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+      return {
+        program,
+        vao,
+        buffer,
+        uResolution: gl.getUniformLocation(program, "iResolution"),
+        uTime: gl.getUniformLocation(program, "iTime"),
+        uFrame: gl.getUniformLocation(program, "iFrame"),
+        uMouse: gl.getUniformLocation(program, "iMouse")
+      };
+    };
+
+    const destroyResources = () => {
+      const current = resources;
+      resources = null;
+      if (!current || gl.isContextLost()) return;
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      gl.useProgram(null);
+      gl.deleteBuffer(current.buffer);
+      gl.deleteVertexArray(current.vao);
+      gl.deleteProgram(current.program);
+    };
+
+    const scheduleReveal = () => {
+      if (hasRevealed || revealRaf || disposed || contextLost || !resources) return;
+      // 至少隔一次合成帧再切换 is-ready，确保 opacity: 0 先完成首帧绘制且首帧画面已就绪，杜绝闪黑或跳过渐变
+      revealRaf = requestAnimationFrame(() => {
+        revealRaf = 0;
+        if (disposed || contextLost || !resources || gl.isContextLost()) return;
+        revealRaf = requestAnimationFrame(() => {
+          revealRaf = 0;
+          if (disposed || contextLost || !resources || gl.isContextLost()) return;
+          hasRevealed = true;
+          glReady = true;
+        });
+      });
+    };
+
+    const applyResize = (forceViewport = false) => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
       lastVw = vw;
@@ -463,9 +546,45 @@ void main() {
       const baseScale = Math.min(1.0, Math.sqrt(MAX_PIXELS / (vw * vh))) * adaptiveScale;
       width = Math.max(220, Math.round(vw * baseScale));
       height = Math.max(160, Math.round(vh * baseScale));
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
+
+      const sizeChanged = canvas.width !== width || canvas.height !== height;
+      if (sizeChanged) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      if (sizeChanged || forceViewport) {
+        gl.viewport(0, 0, width, height);
+      }
+      pendingResize = false;
+      return sizeChanged;
+    };
+
+    const drawFrame = (elapsedSec, dtSec = 1 / 60) => {
+      if (disposed || contextLost || !resources || gl.isContextLost()) return false;
+
+      gl.useProgram(resources.program);
+      gl.bindVertexArray(resources.vao);
+      gl.uniform3f(resources.uResolution, width, height, 1.0);
+      gl.uniform1f(resources.uTime, elapsedSec);
+      gl.uniform1i(resources.uFrame, frameIndex);
+
+      if (pointerActive && !reducedMotion.matches) {
+        const diff = targetMouseOffset - currentMouseOffset;
+        if (Math.abs(diff) > 0.00025) {
+          const blend = 1 - Math.exp(-5.0 * dtSec);
+          currentMouseOffset += diff * blend;
+        } else {
+          currentMouseOffset = targetMouseOffset;
+        }
+        gl.uniform4f(resources.uMouse, currentMouseOffset * width, height * 0.5, 0.0, 0.0);
+      } else {
+        gl.uniform4f(resources.uMouse, 0.0, 0.0, 0.0, 0.0);
+      }
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      frameIndex += 1;
+      scheduleReveal();
+      return true;
     };
 
     const onWindowResize = () => {
@@ -474,79 +593,65 @@ void main() {
       // 忽略移动端滚动时地址栏收放引起的小幅高度变化，避免闪烁与重建帧缓冲
       if (Math.abs(vw - lastVw) <= 2 && Math.abs(vh - lastVh) < 90) return;
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(applyResize, 120);
-    };
-
-    applyResize();
-    glReady = true;
-
-    let rafId = 0;
-    let frameIndex = 0;
-    let startTime = performance.now();
-    let pausedElapsed = 4.2;
-    let lastDrawTime = startTime;
-    let slowFrames = 0;
-
-    let targetMouseOffset = 0.5;
-    let currentMouseOffset = 0.5;
-    let pointerActive = false;
-
-    const drawFrame = (elapsedSec) => {
-      gl.useProgram(program);
-      gl.bindVertexArray(vao);
-      gl.uniform3f(uResolution, width, height, 1.0);
-      gl.uniform1f(uTime, elapsedSec);
-      gl.uniform1i(uFrame, frameIndex);
-
-      if (pointerActive) {
-        const diff = targetMouseOffset - currentMouseOffset;
-        if (Math.abs(diff) > 0.0004) {
-          currentMouseOffset += diff * 0.08;
-        } else {
-          currentMouseOffset = targetMouseOffset;
+      resizeTimer = setTimeout(() => {
+        if (disposed || contextLost || !resources) return;
+        if (document.hidden || (rafId && !reducedMotion.matches)) {
+          // 动画中或后台页签延迟到下一渲染帧前同步调整尺寸与重绘，杜绝中间黑帧
+          pendingResize = true;
+        } else if (applyResize()) {
+          drawFrame(pausedElapsed, 1 / 60);
         }
-        gl.uniform4f(uMouse, currentMouseOffset * width, height * 0.5, 0.0, 0.0);
-      } else {
-        gl.uniform4f(uMouse, 0.0, 0.0, 0.0, 0.0);
-      }
-
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      frameIndex += 1;
+      }, 120);
     };
 
     const tick = (now) => {
-      if (document.hidden || reducedMotion.matches) {
+      if (disposed || contextLost || document.hidden || reducedMotion.matches || !resources) {
         rafId = 0;
         return;
       }
 
-      const deltaMs = now - lastDrawTime;
+      const rawDeltaMs = lastDrawTime ? now - lastDrawTime : 16.67;
       lastDrawTime = now;
+      const clampedDeltaMs = Math.min(Math.max(rawDeltaMs, 1), 64);
 
-      if (frameIndex > 4 && deltaMs > 28 && adaptiveScale > 0.6) {
+      if (frameIndex > 6 && rawDeltaMs > 28 && rawDeltaMs < 250 && adaptiveScale > 0.62) {
         slowFrames += 1;
         if (slowFrames >= 5) {
-          adaptiveScale = Math.max(0.6, adaptiveScale - 0.14);
+          adaptiveScale = Math.max(0.62, adaptiveScale - 0.12);
           slowFrames = 0;
-          applyResize();
+          pendingResize = true;
         }
       } else {
         slowFrames = 0;
       }
 
-      pausedElapsed = (now - startTime) * 0.001 + 4.2;
-      drawFrame(pausedElapsed);
+      if (pendingResize) {
+        applyResize();
+      }
+
+      pausedElapsed += clampedDeltaMs * 0.001;
+      drawFrame(pausedElapsed, clampedDeltaMs * 0.001);
       rafId = requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
+      if (disposed || contextLost || !resources || document.hidden) return;
       if (reducedMotion.matches) {
-        drawFrame(4.2);
+        pointerActive = false;
+        currentMouseOffset = 0.5;
+        targetMouseOffset = 0.5;
+        applyResize();
+        drawFrame(pausedElapsed, 1 / 60);
         return;
       }
-      if (!rafId && !document.hidden) {
-        startTime = performance.now() - Math.max(0, pausedElapsed - 4.2) * 1000;
-        lastDrawTime = performance.now();
+      if (!rafId) {
+        lastDrawTime = 0;
+        if (pendingResize) {
+          applyResize();
+        }
+        if (frameIndex === 0) {
+          drawFrame(pausedElapsed, 1 / 60);
+        }
         rafId = requestAnimationFrame(tick);
       }
     };
@@ -555,6 +660,7 @@ void main() {
       if (document.hidden) {
         cancelAnimationFrame(rafId);
         rafId = 0;
+        lastDrawTime = 0;
       } else {
         startLoop();
       }
@@ -563,6 +669,7 @@ void main() {
     const onReducedMotionChange = () => {
       cancelAnimationFrame(rafId);
       rafId = 0;
+      lastDrawTime = 0;
       startLoop();
     };
 
@@ -573,31 +680,70 @@ void main() {
       targetMouseOffset = 0.5 + (nx - 0.5) * 0.08;
     };
 
-    const onContextLost = (event) => {
-      event.preventDefault();
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-      glReady = false;
+    const onPointerReset = () => {
+      if (pointerActive) {
+        targetMouseOffset = 0.5;
+      }
     };
 
+    const onContextLost = (event) => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(revealRaf);
+      clearTimeout(resizeTimer);
+      rafId = 0;
+      revealRaf = 0;
+      hasRevealed = false;
+      glReady = false;
+      resources = null;
+    };
+
+    const onContextRestored = () => {
+      if (disposed) return;
+      contextLost = false;
+      resources = createResources();
+      if (!resources) {
+        glReady = false;
+        return;
+      }
+      frameIndex = 0;
+      slowFrames = 0;
+      lastDrawTime = 0;
+      pendingResize = false;
+      applyResize(true);
+      startLoop();
+    };
+
+    resources = createResources();
+    if (!resources) return;
+
+    applyResize(true);
     startLoop();
+
     window.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerReset, { passive: true });
+    window.addEventListener("blur", onPointerReset);
     document.addEventListener("visibilitychange", onVisibilityChange);
     reducedMotion.addEventListener("change", onReducedMotionChange);
     canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     return () => {
+      disposed = true;
       clearTimeout(resizeTimer);
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(revealRaf);
       window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerReset);
+      window.removeEventListener("blur", onPointerReset);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotion.removeEventListener("change", onReducedMotionChange);
       canvas.removeEventListener("webglcontextlost", onContextLost);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      destroyResources();
     };
   });
 </script>
