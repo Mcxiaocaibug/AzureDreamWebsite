@@ -27,11 +27,13 @@
 
     let scrollRaf = 0;
     let revealSweepRaf = 0;
+    let scrollSweepTimer = 0;
     let glintRaf = 0;
     let lastGlintTs = 0;
     let layoutEpoch = 0;
     let isScrolled = header?.classList.contains("is-scrolled") ?? false;
     let effectCleanups = [];
+    let hasPendingReveals = () => false;
     let markItemVisible = (item) => item.classList.add("is-visible");
     const activeGlints = new Set();
     const glintStates = [];
@@ -49,6 +51,10 @@
       layoutEpoch += 1;
       if (!scrollRaf) {
         scrollRaf = requestAnimationFrame(syncScrollState);
+      }
+      if (hasPendingReveals()) {
+        clearTimeout(scrollSweepTimer);
+        scrollSweepTimer = setTimeout(schedulePassedRevealSweep, 180);
       }
     };
 
@@ -128,11 +134,16 @@
 
     const revealScrolledPast = () => {
       revealSweepRaf = 0;
-      if (window.scrollY <= 40) return;
-      // 仅在带滚动偏移（如后退恢复/锚点跳转）时批量读取一次，确保视口上方区块立即可见
+      if (!hasPendingReveals()) return;
+      const vh = window.innerHeight;
+      const atBottom = window.scrollY > 0 && vh + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (window.scrollY <= 40 && !atBottom) return;
+      // 仅在仍存在未显示节点且带滚动偏移或到达页尾时批量读取一次，确保全部区块触发并及时释放 Observer
       const passed = [];
       for (const item of revealItems) {
-        if (!item.classList.contains("is-visible") && item.getBoundingClientRect().bottom <= 0) {
+        if (item.classList.contains("is-visible")) continue;
+        const rect = item.getBoundingClientRect();
+        if (rect.bottom <= 0 || (atBottom && rect.top < vh)) {
           passed.push(item);
         }
       }
@@ -142,14 +153,16 @@
     };
 
     const schedulePassedRevealSweep = () => {
-      if (window.scrollY > 40 && !revealSweepRaf) {
+      if (hasPendingReveals() && !revealSweepRaf) {
         revealSweepRaf = requestAnimationFrame(revealScrolledPast);
       }
     };
 
     const teardownEffects = () => {
+      clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(revealSweepRaf);
       revealSweepRaf = 0;
+      hasPendingReveals = () => false;
       markItemVisible = (item) => item.classList.add("is-visible");
       stopGlintLoop();
       glintStates.length = 0;
@@ -171,6 +184,8 @@
         let heroObserver = null;
         let observer = null;
 
+        hasPendingReveals = () => heroRemaining.size > 0 || bodyRemaining.size > 0;
+
         markItemVisible = (item) => {
           item.classList.add("is-visible");
           if (heroObserver && heroRemaining.delete(item)) {
@@ -186,6 +201,9 @@
               observer.disconnect();
               observer = null;
             }
+          }
+          if (!hasPendingReveals()) {
+            clearTimeout(scrollSweepTimer);
           }
         };
 

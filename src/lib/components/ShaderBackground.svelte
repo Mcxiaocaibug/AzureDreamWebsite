@@ -178,9 +178,9 @@ float calcSoftShadow(vec3 p, vec3 n) {
 float studioStrip(vec3 d, vec3 nAxis, vec3 tAxis, float width, float lenLim, float rough) {
   float w = width + rough * 0.16;
   float comp = width / w;
-  float dist = abs(dot(d, nAxis));
+  float normDist = abs(dot(d, nAxis)) / w;
   float along = abs(dot(d, tAxis));
-  return exp(-(dist * dist) / (w * w)) * smoothstep(lenLim, lenLim * 0.25, along) * mix(1.0, comp, 0.55);
+  return exp(-(normDist * normDist)) * smoothstep(lenLim, lenLim * 0.25, along) * mix(1.0, comp, 0.55);
 }
 
 vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRotMat) {
@@ -244,9 +244,9 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   const vec3 dirRedPeak = normalize(vec3(-0.48, 0.16, 0.86));
 
   float pS = 1.0 / (1.0 + rough * 2.4);
-  float goldPeak = pow(max(dot(hitDir, dirGoldPeak), 0.0), 16.0 * pS);
-  float cyanPeak = pow(max(dot(hitDir, dirCyanPeak), 0.0), 14.0 * pS);
-  float redPeak = pow(max(dot(hitDir, dirRedPeak), 0.0), 14.0 * pS);
+  float goldPeak = pow(max(dot(hitDir, dirGoldPeak), 1e-4), 16.0 * pS);
+  float cyanPeak = pow(max(dot(hitDir, dirCyanPeak), 1e-4), 14.0 * pS);
+  float redPeak = pow(max(dot(hitDir, dirRedPeak), 1e-4), 14.0 * pS);
   col += vec3(7.5, 4.8, 0.65) * goldPeak * WARM_GOLD * (0.40 + 0.60 * crestMask);
   col += vec3(0.25, 3.40, 4.80) * cyanPeak * (0.45 + 0.55 * crestMask);
   col += vec3(4.80, 0.18, 0.22) * redPeak * (0.45 + 0.55 * crestMask);
@@ -324,10 +324,12 @@ vec3 toneMap(vec3 hdr) {
   vec3 col = mix(aces, clamp(huePreserved, 0.0, 1.0), 0.40);
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = clamp(mix(vec3(luma), col, 1.15), 0.0, 1.0);
-  col = pow(col, vec3(1.0 / 2.2));
+  col = pow(max(col, vec3(1e-5)), vec3(0.45454545));
   vec3 softCurve = col * col * (3.0 - 2.0 * col);
   col = mix(col, softCurve, 0.24);
-  return col * 0.95 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
+  col = col * 0.95 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
+  float dither = (fract(dot(gl_FragCoord.xy, vec2(0.7548776662, 0.5698402909))) - 0.5) * (1.0 / 255.0);
+  return clamp(col + dither, 0.0, 1.0);
 }
 
 vec3 shadePixel(mat2 envRotMat) {
@@ -353,14 +355,16 @@ vec3 shadePixel(mat2 envRotMat) {
   float sh1 = calcSoftShadow(P1, N1);
   float ndotv1 = clamp(dot(N1, -rd), 0.0, 1.0);
   float oneMinusNdotV1 = 1.0 - ndotv1;
+  float omv1Sq = oneMinusNdotV1 * oneMinusNdotV1;
+  float omv1Sqrt = sqrt(oneMinusNdotV1);
 
-  float fresnel1 = 0.18 + 0.82 * (oneMinusNdotV1 * oneMinusNdotV1 * oneMinusNdotV1);
+  float fresnel1 = 0.18 + 0.82 * omv1Sq * oneMinusNdotV1;
   float crestHeight = smoothstep(-0.75 * FOLD_AMP, 0.50 * FOLD_AMP, P1.z);
   float crestMask1 = clamp(ao1 * (0.30 + 0.70 * crestHeight) * (0.45 + 0.55 * sh1), 0.0, 1.0);
 
   vec3 R1 = reflect(rd, N1);
   float hwCurv = clamp(length(fwidth(N1)) * 1.65 + length(fwidth(R1)) * 0.75, 0.0, 0.72);
-  float rough1 = clamp(SATIN_ROUGH + hwCurv + pow(oneMinusNdotV1, 2.5) * 0.44, 0.0, 0.92);
+  float rough1 = clamp(SATIN_ROUGH + hwCurv + omv1Sq * omv1Sqrt * 0.44, 0.0, 0.92);
 
   float film1 = 1.30 + 0.45 * sin(P1.x * 0.95 - P1.y * 0.75 + P1.z * 1.10);
   vec3 irid1 = thinFilmIridescence(ndotv1, film1);
@@ -385,9 +389,11 @@ vec3 shadePixel(mat2 envRotMat) {
     vec3 N2 = calcNormal(P2, 0.0044);
     float ao2 = clamp(0.24 + 0.76 * smoothstep(0.06, 1.35, t2), 0.16, 1.0);
     float ndotv2 = clamp(dot(N2, -R1), 0.0, 1.0);
+    float omv2 = 1.0 - ndotv2;
+    float omv2Sq = omv2 * omv2;
     vec3 R2 = reflect(R1, N2);
 
-    float rough2 = clamp(rough1 + 0.22 + pow(1.0 - ndotv2, 2.2) * 0.36, 0.18, 0.95);
+    float rough2 = clamp(rough1 + 0.22 + omv2Sq * (0.8 + 0.2 * omv2) * 0.36, 0.18, 0.95);
     float film2 = 1.45 + 0.40 * cos(P2.y * 1.0 + P2.x * 0.85);
     vec3 irid2 = thinFilmIridescence(ndotv2, film2);
     vec3 env2 = sampleFiniteStudio(P2, R2, rough2, 0.22 * ao2, envRotMat);
@@ -397,7 +403,8 @@ vec3 shadePixel(mat2 envRotMat) {
     reflCol = mix(envDirect, bounceCol, fade);
   }
 
-  vec3 metalTint = mix(vec3(1.0), irid1, IRIDESCENCE * (0.25 + 0.75 * pow(oneMinusNdotV1, 1.4)));
+  float iridCurve = mix(omv1Sq, oneMinusNdotV1 * omv1Sqrt, 0.82);
+  vec3 metalTint = mix(vec3(1.0), irid1, IRIDESCENCE * (0.25 + 0.75 * iridCurve));
   float occ = (0.14 + 0.86 * ao1) * (0.58 + 0.42 * sh1) * (0.48 + 0.52 * crestHeight);
   vec3 col = reflCol * metalTint * occ;
   col = mix(col, envDirect * (0.32 + 0.68 * ao1), fresnel1 * 0.32);
