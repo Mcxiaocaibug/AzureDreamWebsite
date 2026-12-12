@@ -30,6 +30,7 @@
   description="认识负责 AzureDream 运营、技术维护与社区协调的管理团队成员。"
   ogDescription="认识 AzureDream 的运营与技术维护团队。"
   path="/staff"
+  pageType="AboutPage"
   breadcrumbName="管理团队"
 />
 

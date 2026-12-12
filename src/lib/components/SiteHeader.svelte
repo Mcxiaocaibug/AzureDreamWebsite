@@ -73,10 +73,18 @@
 
     if (event.key === "Tab") {
       const lastLink = linkEls[linkEls.length - 1];
-      if (!event.shiftKey && document.activeElement === lastLink) {
+      const activeEl = document.activeElement;
+      const insideDrawer =
+        activeEl === brandEl || activeEl === toggleEl || mobileMenuEl?.contains(activeEl);
+      if (!insideDrawer) {
+        event.preventDefault();
+        (event.shiftKey ? lastLink : linkEls[0])?.focus();
+        return;
+      }
+      if (!event.shiftKey && activeEl === lastLink) {
         event.preventDefault();
         (brandEl || toggleEl)?.focus();
-      } else if (event.shiftKey && document.activeElement === brandEl) {
+      } else if (event.shiftKey && activeEl === brandEl) {
         event.preventDefault();
         lastLink?.focus();
       }

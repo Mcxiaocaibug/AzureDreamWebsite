@@ -11,6 +11,7 @@
     path,
     ogTitle = title,
     ogDescription = description,
+    robots = "index, follow",
     pageType = "WebPage",
     breadcrumbName = title.replace(/ - AzureDream$/, "")
   } = $props();
@@ -94,6 +95,7 @@
   <title>{title}</title>
   <meta name="application-name" content={SITE.name} />
   <meta name="description" content={description} />
+  <meta name="robots" content={robots} />
   <link rel="canonical" href={canonical} />
   <meta property="og:title" content={ogTitle} />
   <meta property="og:description" content={ogDescription} />
