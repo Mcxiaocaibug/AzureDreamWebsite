@@ -35,7 +35,9 @@
               {/if}
             </div>
             <h1 id="hero-title" class="hero-title" data-reveal style="--reveal-delay: 40ms">{@render heroTitle()}</h1>
-            <p class="hero-sub" data-reveal style="--reveal-delay: 80ms">{heroSubtitle}</p>
+            <p class="hero-sub" data-reveal style="--reveal-delay: 80ms">
+              {#if typeof heroSubtitle === "function"}{@render heroSubtitle()}{:else}{heroSubtitle}{/if}
+            </p>
             {#if heroActions}{@render heroActions()}{/if}
           </div>
 

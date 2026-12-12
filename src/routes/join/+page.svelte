@@ -27,7 +27,7 @@
           <span class="tag">连接步骤</span>
           <h2 id="join-steps-title" class="section-title">进服前需要做的事</h2>
         </div>
-        <p class="section-note">AzureDream 当前面向 Minecraft Java 版玩家开放，具体支持版本号请以群公告为准。</p>
+        <p class="section-note">面向 Minecraft Java 版开放，具体版本<span style="white-space:nowrap">请以群公告为准。</span></p>
       </div>
 
       <ol class="steps">
