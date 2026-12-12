@@ -8,9 +8,12 @@
   let statusText = $state("");
   let isError = $state(false);
   let isCopied = $state(false);
+  let destroyed = false;
+  let copyAttempt = 0;
   let resetTimer;
 
   onDestroy(() => {
+    destroyed = true;
     clearTimeout(resetTimer);
   });
 
@@ -18,6 +21,8 @@
     const textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
+    textarea.setAttribute("aria-hidden", "true");
+    textarea.tabIndex = -1;
     textarea.style.position = "fixed";
     textarea.style.top = "0";
     textarea.style.left = "0";
@@ -68,12 +73,15 @@
   }
 
   async function handleCopy() {
+    const attempt = ++copyAttempt;
     if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(address);
+        if (destroyed || attempt !== copyAttempt) return;
         setCopiedState();
         return;
       } catch {
+        if (destroyed || attempt !== copyAttempt) return;
         // Fall through to execCommand fallback if Clipboard API rejects.
       }
     }

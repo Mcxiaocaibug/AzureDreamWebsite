@@ -10,6 +10,7 @@
   description="加入 AzureDream 社区，获取服务器地址、QQ 群入口与完整连接步骤。"
   ogDescription="获取 AzureDream 服务器地址与加群入口。"
   path="/join"
+  breadcrumbName="加入我们"
 />
 
 <PageShell
@@ -19,19 +20,19 @@
 >
   {#snippet heroTitle()}三步完成连接{/snippet}
 
-  <section class="section">
+  <section class="section" aria-labelledby="join-steps-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">连接步骤</span>
-          <h2 class="section-title">进服前需要做的事</h2>
+          <h2 id="join-steps-title" class="section-title">进服前需要做的事</h2>
         </div>
         <p class="section-note">AzureDream 当前面向 Minecraft Java 版玩家开放，具体支持版本号请以群公告为准。</p>
       </div>
 
       <ol class="steps">
         <li class="step glass-card glass-card--interactive" data-reveal>
-          <span class="step-num">STEP 01</span>
+          <span class="step-num" translate="no">STEP 01</span>
           <div>
             <span class="tag tag--muted">QQ 群入口</span>
             <h3>加入 QQ 社区</h3>
@@ -51,7 +52,7 @@
           </div>
         </li>
         <li class="step glass-card glass-card--interactive" data-reveal style="--reveal-delay: 40ms">
-          <span class="step-num">STEP 02</span>
+          <span class="step-num" translate="no">STEP 02</span>
           <div>
             <span class="tag tag--muted">联机约定</span>
             <h3>阅读群内规则</h3>
@@ -62,7 +63,7 @@
           </div>
         </li>
         <li class="step glass-card glass-card--interactive" data-reveal style="--reveal-delay: 80ms">
-          <span class="step-num">STEP 03</span>
+          <span class="step-num" translate="no">STEP 03</span>
           <div>
             <span class="tag tag--muted">服务器地址</span>
             <h3>在客户端中添加服务器</h3>
@@ -77,7 +78,7 @@
     </div>
   </section>
 
-  <section class="join-status">
+  <section class="join-status" aria-label="当前服务器状态">
     <div class="shell">
       <div class="join-status-card glass-panel" data-reveal>
         <span class="join-status-badge"><i aria-hidden="true"></i><span translate="no">SERVER ONLINE</span></span>

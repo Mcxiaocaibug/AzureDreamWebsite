@@ -25,12 +25,12 @@
     </div>
   {/snippet}
 
-  <section class="section">
+  <section class="section" aria-labelledby="home-features-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">核心特点</span>
-          <h2 class="section-title">服务端特性与运行架构</h2>
+          <h2 id="home-features-title" class="section-title">服务端特性与运行架构</h2>
         </div>
         <p class="section-note">从底层服务端核心到日常管理方式，围绕低延迟、少卡顿和长期留存设计。</p>
       </div>
@@ -46,12 +46,12 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="home-start-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">快速上手</span>
-          <h2 class="section-title">三步开始游戏</h2>
+          <h2 id="home-start-title" class="section-title">三步开始游戏</h2>
         </div>
         <p class="section-note">不需要繁琐的表格审核，先加群了解当前版本，再复制地址连接即可。</p>
       </div>
@@ -59,7 +59,7 @@
       <ol class="arrival-list">
         <li class="glass-card glass-card--interactive" data-reveal>
           <div>
-            <span class="arrival-num">STEP 01</span>
+            <span class="arrival-num" translate="no">STEP 01</span>
             <h3>加入 QQ 群</h3>
             <p>进群打个招呼，查看当前支持的 Minecraft 版本、维护公告与群友分享。</p>
           </div>
@@ -67,7 +67,7 @@
         </li>
         <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 60ms">
           <div>
-            <span class="arrival-num">STEP 02</span>
+            <span class="arrival-num" translate="no">STEP 02</span>
             <h3>了解群规</h3>
             <p>遵守基本联机约定：不破坏他人建筑、不恶意卡服，大型工程提前沟通。</p>
           </div>
@@ -75,7 +75,7 @@
         </li>
         <li class="glass-card glass-card--interactive" data-reveal style="--reveal-delay: 120ms">
           <div>
-            <span class="arrival-num">STEP 03</span>
+            <span class="arrival-num" translate="no">STEP 03</span>
             <h3>添加服务器</h3>
             <p>在 Java 版多人游戏中添加 <span translate="no">{SITE.serverAddress}</span>，进服后按出生点提示开始。</p>
           </div>
@@ -85,12 +85,12 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="home-hall-title">
     <div class="shell">
       <div class="story-layout glass-panel" data-reveal>
         <div>
           <span class="tag">名人堂</span>
-          <h2 class="section-title">记录长期留在这里的玩家</h2>
+          <h2 id="home-hall-title" class="section-title">记录长期留在这里的玩家</h2>
         </div>
         <div class="story-copy">
           <p>除了正在运转的机器与建筑作品，我们也把从早期一起走过来的老玩家和贡献者记在名人堂里。</p>
@@ -100,11 +100,11 @@
     </div>
   </section>
 
-  <section class="cta-final">
+  <section class="cta-final" aria-labelledby="home-cta-title">
     <div class="shell">
       <div class="cta-box glass-panel" data-reveal>
         <div>
-          <h2 class="cta-title">准备好上线了吗？</h2>
+          <h2 id="home-cta-title" class="cta-title">准备好上线了吗？</h2>
           <p class="cta-desc">查看完整加服步骤、服务器地址和 QQ 群入口，随时欢迎新朋友。</p>
         </div>
         <div class="hero-actions">

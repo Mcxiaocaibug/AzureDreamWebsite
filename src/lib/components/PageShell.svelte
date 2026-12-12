@@ -14,14 +14,15 @@
   };
 
   let { activeNav, heroSubtitle, compactHero = false, heroTitle, heroActions, children } = $props();
+  let menuOpen = $state(false);
 </script>
 
 <div class="site-frame">
-  <a href="#main-content" class="skip-link">跳到主要内容</a>
+  <a href="#main-content" class="skip-link" inert={menuOpen || undefined}>跳到主要内容</a>
   <MotionEffects />
-  <SiteHeader active={activeNav} />
+  <SiteHeader active={activeNav} bind:menuOpen />
 
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" inert={menuOpen || undefined}>
     <section class="hero" class:hero--compact={compactHero} aria-labelledby="hero-title">
       <div class="shell">
         <div class="hero-card glass-panel" class:hero-card--split={!compactHero}>
@@ -29,7 +30,7 @@
             <div class="hero-meta" data-reveal>
               <span class="hero-brand-pill">
                 <img src="/images/logo-icon.png" alt="" width="20" height="20" decoding="async" />
-                <span>{heroTags[activeNav] || SITE.name}</span>
+                <span translate={activeNav === "home" ? "no" : undefined}>{heroTags[activeNav] || SITE.name}</span>
               </span>
               {#if !compactHero}
                 <span class="tag tag--pill" translate="no">QQ 群 {SITE.qqGroup}</span>
@@ -66,5 +67,5 @@
     {@render children()}
   </main>
 
-  <SiteFooter />
+  <SiteFooter inert={menuOpen} />
 </div>
