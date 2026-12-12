@@ -40,6 +40,8 @@
   const activeStep = $derived(String(activeIndex + 1).padStart(2, "0"));
 
   function onTabKeydown(event, index) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
     let next;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       next = (index + 1) % features.length;
@@ -86,7 +88,7 @@
       tabindex="0"
     >
       <div class="showcase-copy">
-        <span class="showcase-index">{activeStep} / {totalCount}</span>
+        <span class="showcase-index" aria-hidden="true">{activeStep} / {totalCount}</span>
         <h3>{active.title}</h3>
         <p>{active.description}</p>
       </div>

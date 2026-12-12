@@ -30,6 +30,7 @@
   description="认识负责 AzureDream 运营、技术维护与社区协调的管理团队成员。"
   ogDescription="认识 AzureDream 的运营与技术维护团队。"
   path="/staff"
+  breadcrumbName="管理团队"
 />
 
 <PageShell
@@ -39,12 +40,12 @@
 >
   {#snippet heroTitle()}管理团队{/snippet}
 
-  <section class="section">
+  <section class="section" aria-labelledby="staff-team-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">核心成员</span>
-          <h2 class="section-title">分工与职责</h2>
+          <h2 id="staff-team-title" class="section-title">分工与职责</h2>
         </div>
         <p class="section-note">各自负责一块事务，尽量把故障和杂事消化在后台。</p>
       </div>
@@ -57,7 +58,6 @@
                 alt={`${person.name} 的头像`}
                 width="72"
                 height="72"
-                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -70,11 +70,11 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="staff-principles-title">
     <div class="shell">
       <div class="section-head glass-card" data-reveal>
         <span class="tag">工作方式</span>
-        <h2 class="section-title">日常管理原则</h2>
+        <h2 id="staff-principles-title" class="section-title">日常管理原则</h2>
       </div>
       <ol class="index-list">
         <li class="index-item glass-card glass-card--interactive" data-reveal>
@@ -102,11 +102,11 @@
     </div>
   </section>
 
-  <section class="cta-final">
+  <section class="cta-final" aria-labelledby="staff-cta-title">
     <div class="shell">
       <div class="cta-box glass-panel" data-reveal>
         <div>
-          <h2 class="cta-title">有建议或想参与社区维护？</h2>
+          <h2 id="staff-cta-title" class="cta-title">有建议或想参与社区维护？</h2>
           <p class="cta-desc">欢迎直接进群和我们聊一聊你的想法。</p>
         </div>
         <div class="hero-actions">

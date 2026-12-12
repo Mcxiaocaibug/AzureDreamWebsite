@@ -1,8 +1,11 @@
 <script>
+  import { page } from "$app/state";
   import { SITE } from "$lib/site";
+
+  let { inert = false } = $props();
 </script>
 
-<footer class="site-footer">
+<footer class="site-footer" inert={inert || undefined}>
   <div class="shell">
     <div class="footer-panel glass-panel">
       <div class="footer-grid">
@@ -16,14 +19,14 @@
 
         <nav class="footer-column" aria-labelledby="footer-nav-site">
           <h2 id="footer-nav-site">站点</h2>
-          <a href="/about">服务器简介</a>
-          <a href="/hall-of-fame">名人堂</a>
-          <a href="/staff">管理团队</a>
+          <a href="/about" aria-current={page.url.pathname === "/about" ? "page" : undefined}>服务器简介</a>
+          <a href="/hall-of-fame" aria-current={page.url.pathname === "/hall-of-fame" ? "page" : undefined}>名人堂</a>
+          <a href="/staff" aria-current={page.url.pathname === "/staff" ? "page" : undefined}>管理团队</a>
         </nav>
 
         <nav class="footer-column" aria-labelledby="footer-nav-join">
           <h2 id="footer-nav-join">加入</h2>
-          <a href="/join">连接指南</a>
+          <a href="/join" aria-current={page.url.pathname === "/join" ? "page" : undefined}>连接指南</a>
           <a
             href={SITE.qqGroupUrl}
             target="_blank"

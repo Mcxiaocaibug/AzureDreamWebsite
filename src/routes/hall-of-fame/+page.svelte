@@ -8,6 +8,8 @@
   description="AzureDream 名人堂：记录长期陪伴服务器并作出重要贡献的玩家。"
   ogDescription="记录长期陪伴 AzureDream 并作出贡献的玩家。"
   path="/hall-of-fame"
+  pageType="CollectionPage"
+  breadcrumbName="名人堂"
 />
 
 <PageShell
@@ -17,12 +19,12 @@
 >
   {#snippet heroTitle()}名人堂{/snippet}
 
-  <section class="section">
+  <section class="section" aria-labelledby="hall-archive-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">贡献记录</span>
-          <h2 class="section-title">服务器档案</h2>
+          <h2 id="hall-archive-title" class="section-title">服务器档案</h2>
         </div>
         <p class="section-note">这里记录的荣誉不会随版本迁移或更新而清零。</p>
       </div>
@@ -34,7 +36,6 @@
             alt="RManagarmr 的头像"
             width="112"
             height="112"
-            loading="lazy"
             decoding="async"
           />
         </div>
@@ -53,11 +54,11 @@
     </div>
   </section>
 
-  <section class="cta-final">
+  <section class="cta-final" aria-labelledby="hall-cta-title">
     <div class="shell">
       <div class="cta-box glass-panel" data-reveal>
         <div>
-          <h2 class="cta-title">想加入我们一起玩？</h2>
+          <h2 id="hall-cta-title" class="cta-title">想加入我们一起玩？</h2>
           <p class="cta-desc">获取服务器地址与 QQ 群入口，开启你的长期生存档案。</p>
         </div>
         <div class="hero-actions">

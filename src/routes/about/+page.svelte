@@ -8,6 +8,8 @@
   description="了解 AzureDream 的定位、Pumpkin (Rust) 服务端底座选择，以及长期生存和生电社区的基本原则。"
   ogDescription="了解 AzureDream 的定位、Pumpkin 底座与社区原则。"
   path="/about"
+  pageType="AboutPage"
+  breadcrumbName="服务器简介"
 />
 
 <PageShell
@@ -17,7 +19,7 @@
 >
   {#snippet heroTitle()}做一座能安心<br />长期玩下去的服务器{/snippet}
 
-  <section class="section">
+  <section class="section" aria-label="定位与技术选型">
     <div class="shell">
       <div class="prose glass-panel">
         <div class="prose-side" data-reveal>
@@ -33,12 +35,12 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="about-values-title">
     <div class="shell">
       <div class="section-head section-head--split glass-card" data-reveal>
         <div>
           <span class="tag">运行原则</span>
-          <h2 class="section-title">我们看重的四件事</h2>
+          <h2 id="about-values-title" class="section-title">我们看重的四件事</h2>
         </div>
         <p class="section-note">版本和插件会持续迭代，但以下几条基本原则不会轻易变动。</p>
       </div>
@@ -67,11 +69,11 @@
     </div>
   </section>
 
-  <section class="cta-final">
+  <section class="cta-final" aria-labelledby="about-cta-title">
     <div class="shell">
       <div class="cta-box glass-panel" data-reveal>
         <div>
-          <h2 class="cta-title">想来服务器看看？</h2>
+          <h2 id="about-cta-title" class="cta-title">想来服务器看看？</h2>
           <p class="cta-desc">查看 QQ 群与客户端地址信息，几分钟就能上线体验。</p>
         </div>
         <div class="hero-actions">
