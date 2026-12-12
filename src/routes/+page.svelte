@@ -32,7 +32,7 @@
           <span class="tag">核心特点</span>
           <h2 id="home-features-title" class="section-title">服务端特性与运行架构</h2>
         </div>
-        <p class="section-note">从底层服务端核心到日常管理方式，围绕低延迟、少卡顿和长期留存设计。</p>
+        <p class="section-note">从底层核心到日常运维，围绕低延迟、少卡顿和长期留存设计。</p>
       </div>
 
       <FeatureShowcase />
@@ -53,7 +53,7 @@
           <span class="tag">快速上手</span>
           <h2 id="home-start-title" class="section-title">三步开始游戏</h2>
         </div>
-        <p class="section-note">不需要繁琐的表格审核，先加群了解当前版本，再复制地址连接即可。</p>
+        <p class="section-note">无需繁琐表格审核，先加群了解版本，再复制地址连接即可。</p>
       </div>
 
       <ol class="arrival-list">

@@ -1,7 +1,6 @@
 <script>
   import { SITE } from "$lib/site";
   import CopyAddressButton from "./CopyAddressButton.svelte";
-  import MotionEffects from "./MotionEffects.svelte";
   import SiteFooter from "./SiteFooter.svelte";
   import SiteHeader from "./SiteHeader.svelte";
 
@@ -19,7 +18,6 @@
 
 <div class="site-frame">
   <a href="#main-content" class="skip-link" inert={menuOpen || undefined}>跳到主要内容</a>
-  <MotionEffects />
   <SiteHeader active={activeNav} bind:menuOpen />
 
   <main id="main-content" tabindex="-1" inert={menuOpen || undefined}>
