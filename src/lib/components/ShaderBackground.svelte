@@ -244,9 +244,12 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   const vec3 dirRedPeak = normalize(vec3(-0.48, 0.16, 0.86));
 
   float pS = 1.0 / (1.0 + rough * 2.4);
-  float goldPeak = pow(max(dot(hitDir, dirGoldPeak), 1e-4), 16.0 * pS);
-  float cyanPeak = pow(max(dot(hitDir, dirCyanPeak), 1e-4), 14.0 * pS);
-  float redPeak = pow(max(dot(hitDir, dirRedPeak), 1e-4), 14.0 * pS);
+  float dGold = max(dot(hitDir, dirGoldPeak), 0.0);
+  float dCyan = max(dot(hitDir, dirCyanPeak), 0.0);
+  float dRed = max(dot(hitDir, dirRedPeak), 0.0);
+  float goldPeak = (dGold > 0.001) ? pow(dGold, 16.0 * pS) : 0.0;
+  float cyanPeak = (dCyan > 0.001) ? pow(dCyan, 14.0 * pS) : 0.0;
+  float redPeak = (dRed > 0.001) ? pow(dRed, 14.0 * pS) : 0.0;
   col += vec3(7.5, 4.8, 0.65) * goldPeak * WARM_GOLD * (0.40 + 0.60 * crestMask);
   col += vec3(0.25, 3.40, 4.80) * cyanPeak * (0.45 + 0.55 * crestMask);
   col += vec3(4.80, 0.18, 0.22) * redPeak * (0.45 + 0.55 * crestMask);
@@ -323,12 +326,16 @@ vec3 toneMap(vec3 hdr) {
   vec3 huePreserved = scaled / (1.0 + max(lum * 0.85, peak * 0.95));
   vec3 col = mix(aces, clamp(huePreserved, 0.0, 1.0), 0.40);
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = clamp(mix(vec3(luma), col, 1.15), 0.0, 1.0);
+  vec3 sat = max(mix(vec3(luma), col, 1.15), vec3(0.0));
+  vec3 over = max(sat - 0.90, vec3(0.0));
+  col = min(sat, vec3(0.90)) + 0.10 * tanh(over * 10.0);
   col = pow(max(col, vec3(1e-5)), vec3(0.45454545));
   vec3 softCurve = col * col * (3.0 - 2.0 * col);
   col = mix(col, softCurve, 0.24);
   col = col * 0.95 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
-  float dither = (fract(dot(gl_FragCoord.xy, vec2(0.7548776662, 0.5698402909))) - 0.5) * (1.0 / 255.0);
+  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float tri = ign * 2.0 - 1.0;
+  float dither = sign(tri) * (1.0 - sqrt(max(1.0 - abs(tri), 0.0))) * (1.0 / 255.0);
   return clamp(col + dither, 0.0, 1.0);
 }
 
@@ -345,12 +352,21 @@ vec3 shadePixel(mat2 envRotMat) {
       t1 = march(ro, rd, tStart, tStart, tEnd, 88);
     }
   }
+
+  vec3 P1 = ro;
+  vec3 N1 = vec3(0.0, 0.0, 1.0);
+  vec3 R1 = rd;
+  if (t1 >= 0.0) {
+    P1 = ro + rd * t1;
+    N1 = calcNormal(P1, 0.0036);
+    R1 = reflect(rd, N1);
+  }
+  // 统一在分支外求导，避免极端长宽比下 2x2 像素块出现未定义导数
+  float hwCurv = clamp(length(fwidth(N1)) * 1.65 + length(fwidth(R1)) * 0.75, 0.0, 0.72);
   if (t1 < 0.0) {
     return sampleFiniteStudio(ro, rd, 0.12, 0.5, envRotMat);
   }
 
-  vec3 P1 = ro + rd * t1;
-  vec3 N1 = calcNormal(P1, 0.0036);
   float ao1 = calcAO(P1, N1);
   float sh1 = calcSoftShadow(P1, N1);
   float ndotv1 = clamp(dot(N1, -rd), 0.0, 1.0);
@@ -362,8 +378,6 @@ vec3 shadePixel(mat2 envRotMat) {
   float crestHeight = smoothstep(-0.75 * FOLD_AMP, 0.50 * FOLD_AMP, P1.z);
   float crestMask1 = clamp(ao1 * (0.30 + 0.70 * crestHeight) * (0.45 + 0.55 * sh1), 0.0, 1.0);
 
-  vec3 R1 = reflect(rd, N1);
-  float hwCurv = clamp(length(fwidth(N1)) * 1.65 + length(fwidth(R1)) * 0.75, 0.0, 0.72);
   float rough1 = clamp(SATIN_ROUGH + hwCurv + omv1Sq * omv1Sqrt * 0.44, 0.0, 0.92);
 
   float film1 = 1.30 + 0.45 * sin(P1.x * 0.95 - P1.y * 0.75 + P1.z * 1.10);
@@ -419,6 +433,7 @@ void main() {
 
   let canvas;
   let glReady = $state(false);
+  let contextLostUi = $state(false);
 
   function compileShader(gl, type, source) {
     const shader = gl.createShader(type);
@@ -463,7 +478,9 @@ void main() {
     let ceilingScale = 1.0;
     let lastVw = 0;
     let lastVh = 0;
+    let lastDprCap = 1;
     let resizeTimer;
+    let resizeObserver = null;
     let pendingResize = false;
 
     let rafId = 0;
@@ -576,12 +593,19 @@ void main() {
       });
     };
 
+    const getViewportBox = () => {
+      const vw = Math.max(canvas.clientWidth || window.innerWidth, 1);
+      const vh = Math.max(canvas.clientHeight || window.innerHeight, 1);
+      const dprCap = Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.5);
+      return { vw, vh, dprCap };
+    };
+
     const applyResize = (forceViewport = false) => {
-      const vw = Math.max(window.innerWidth, 1);
-      const vh = Math.max(window.innerHeight, 1);
+      const { vw, vh, dprCap } = getViewportBox();
       lastVw = vw;
       lastVh = vh;
-      const baseScale = Math.min(1.0, Math.sqrt(MAX_PIXELS / (vw * vh))) * adaptiveScale;
+      lastDprCap = dprCap;
+      const baseScale = Math.min(dprCap, Math.sqrt(MAX_PIXELS / (vw * vh))) * adaptiveScale;
       width = Math.max(220, Math.round(vw * baseScale));
       height = Math.max(160, Math.round(vh * baseScale));
 
@@ -640,10 +664,12 @@ void main() {
     };
 
     const onWindowResize = () => {
-      const vw = Math.max(window.innerWidth, 1);
-      const vh = Math.max(window.innerHeight, 1);
-      // 忽略移动端滚动时地址栏收放引起的小幅高度变化，避免闪烁与重建帧缓冲
-      if (Math.abs(vw - lastVw) <= 2 && Math.abs(vh - lastVh) < 90) return;
+      const { vw, vh, dprCap } = getViewportBox();
+      if (vw === lastVw && vh === lastVh && dprCap === lastDprCap) return;
+      // 仅对粗指针（移动端地址栏收放）忽略小幅高度抖动，桌面端保持实时纵横比精度
+      if (!finePointer.matches && Math.abs(vw - lastVw) <= 2 && Math.abs(vh - lastVh) < 90 && dprCap === lastDprCap) {
+        return;
+      }
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (disposed || contextLost || !resources) return;
@@ -736,11 +762,11 @@ void main() {
       }
       if (!rafId) {
         lastDrawTime = 0;
-        if (pendingResize) {
-          applyResize();
-        }
-        if (frameIndex === 0) {
+        const resized = pendingResize ? applyResize() : false;
+        if (frameIndex === 0 || resized) {
           drawFrame(pausedElapsed, 1 / 60);
+        } else if (!hasRevealed) {
+          scheduleReveal();
         }
         rafId = requestAnimationFrame(tick);
       }
@@ -749,11 +775,21 @@ void main() {
     const onVisibilityChange = () => {
       if (document.hidden) {
         cancelAnimationFrame(rafId);
+        cancelAnimationFrame(revealRaf);
         rafId = 0;
+        revealRaf = 0;
         lastDrawTime = 0;
       } else {
         startLoop();
       }
+    };
+
+    const onPageShow = (event) => {
+      if (!event.persisted || disposed || contextLost || !resources) return;
+      if (applyResize() || reducedMotion.matches) {
+        drawFrame(pausedElapsed, 1 / 60);
+      }
+      startLoop();
     };
 
     const onReducedMotionChange = () => {
@@ -764,7 +800,7 @@ void main() {
     };
 
     const onPointerMove = (event) => {
-      if (!finePointer.matches || reducedMotion.matches) return;
+      if (event.pointerType === "touch" || !finePointer.matches || reducedMotion.matches) return;
       pointerInside = true;
       pointerActive = true;
       const nx = event.clientX / Math.max(window.innerWidth, 1);
@@ -781,6 +817,7 @@ void main() {
     const onContextLost = (event) => {
       event.preventDefault();
       contextLost = true;
+      contextLostUi = true;
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(revealRaf);
       clearTimeout(resizeTimer);
@@ -799,6 +836,7 @@ void main() {
         glReady = false;
         return;
       }
+      contextLostUi = false;
       frameIndex = 0;
       avgDeltaMs = 16.67;
       slowFrames = 0;
@@ -816,10 +854,15 @@ void main() {
     applyResize(true);
     startLoop();
 
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(onWindowResize);
+      resizeObserver.observe(canvas);
+    }
     window.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerReset, { passive: true });
     window.addEventListener("blur", onPointerReset);
+    window.addEventListener("pageshow", onPageShow);
     document.addEventListener("visibilitychange", onVisibilityChange);
     reducedMotion.addEventListener("change", onReducedMotionChange);
     canvas.addEventListener("webglcontextlost", onContextLost);
@@ -830,10 +873,13 @@ void main() {
       clearTimeout(resizeTimer);
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(revealRaf);
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerReset);
       window.removeEventListener("blur", onPointerReset);
+      window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotion.removeEventListener("change", onReducedMotionChange);
       canvas.removeEventListener("webglcontextlost", onContextLost);
@@ -845,6 +891,11 @@ void main() {
 
 <div class="shader-stage" aria-hidden="true">
   <div class="shader-fallback"></div>
-  <canvas bind:this={canvas} class="shader-canvas" class:is-ready={glReady}></canvas>
+  <canvas
+    bind:this={canvas}
+    class="shader-canvas"
+    class:is-ready={glReady}
+    style:transition={contextLostUi ? "none" : undefined}
+  ></canvas>
   <div class="shader-scrim"></div>
 </div>

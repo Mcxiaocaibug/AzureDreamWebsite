@@ -11,13 +11,9 @@
   });
 
   onMount(() => {
-    const header = document.querySelector(".site-header");
-    const revealItems = Array.from(new Set(document.querySelectorAll("[data-reveal]")));
-    const glintTargets = Array.from(
-      new Set(document.querySelectorAll(".hero-card, .glass-card--interactive, .legend"))
-    );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
+    const hoverCapable = window.matchMedia("(hover: hover)");
 
     const REST_X = 22;
     const REST_Y = 6;
@@ -25,21 +21,51 @@
     const RETURN_SPEED = 6.5;
     const SETTLE_EPS = 0.04;
 
+    let header = null;
+    let revealItems = [];
+    let glintTargets = [];
     let scrollRaf = 0;
     let revealSweepRaf = 0;
     let scrollSweepTimer = 0;
     let glintRaf = 0;
     let lastGlintTs = 0;
     let layoutEpoch = 0;
-    let isScrolled = header?.classList.contains("is-scrolled") ?? false;
+    let isScrolled = false;
     let effectCleanups = [];
     let hasPendingReveals = () => false;
     let markItemVisible = (item) => item.classList.add("is-visible");
     const activeGlints = new Set();
     const glintStates = [];
 
+    const queryTargets = () => {
+      header = document.querySelector(".site-header");
+      revealItems = Array.from(new Set(document.querySelectorAll("[data-reveal]")));
+      glintTargets = Array.from(
+        new Set(document.querySelectorAll(".hero-card, .glass-card--interactive, .legend"))
+      );
+      isScrolled = header?.classList.contains("is-scrolled") ?? false;
+    };
+
+    const targetsChanged = () => {
+      if (header !== document.querySelector(".site-header")) return true;
+      const nextReveals = document.querySelectorAll("[data-reveal]");
+      if (nextReveals.length !== revealItems.length) return true;
+      for (let i = 0; i < nextReveals.length; i += 1) {
+        if (nextReveals[i] !== revealItems[i]) return true;
+      }
+      const nextGlints = document.querySelectorAll(".hero-card, .glass-card--interactive, .legend");
+      if (nextGlints.length !== glintTargets.length) return true;
+      for (let i = 0; i < nextGlints.length; i += 1) {
+        if (nextGlints[i] !== glintTargets[i]) return true;
+      }
+      return false;
+    };
+
     const syncScrollState = () => {
-      scrollRaf = 0;
+      if (scrollRaf) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+      }
       const nextScrolled = window.scrollY > 12;
       if (nextScrolled !== isScrolled) {
         isScrolled = nextScrolled;
@@ -94,6 +120,10 @@
       lastGlintTs = now;
 
       for (const state of activeGlints) {
+        if (!state.surface.isConnected) {
+          activeGlints.delete(state);
+          continue;
+        }
         const speed = state.hovering ? FOLLOW_SPEED : RETURN_SPEED;
         const factor = 1 - Math.exp(-speed * dt);
         const dx = state.targetX - state.currentX;
@@ -136,7 +166,7 @@
       revealSweepRaf = 0;
       if (!hasPendingReveals()) return;
       const vh = window.innerHeight;
-      const atBottom = window.scrollY > 0 && vh + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const atBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 2;
       if (window.scrollY <= 40 && !atBottom) return;
       // 仅在仍存在未显示节点且带滚动偏移或到达页尾时批量读取一次，确保全部区块触发并及时释放 Observer
       const passed = [];
@@ -183,8 +213,17 @@
         const bodyRemaining = new Set();
         let heroObserver = null;
         let observer = null;
+        let focusListenerActive = false;
 
         hasPendingReveals = () => heroRemaining.size > 0 || bodyRemaining.size > 0;
+
+        const onFocusIn = (event) => {
+          if (!hasPendingReveals()) return;
+          const revealHost = event.target instanceof Element ? event.target.closest("[data-reveal]") : null;
+          if (revealHost && !revealHost.classList.contains("is-visible")) {
+            markItemVisible(revealHost);
+          }
+        };
 
         markItemVisible = (item) => {
           item.classList.add("is-visible");
@@ -204,6 +243,10 @@
           }
           if (!hasPendingReveals()) {
             clearTimeout(scrollSweepTimer);
+            if (focusListenerActive) {
+              document.removeEventListener("focusin", onFocusIn);
+              focusListenerActive = false;
+            }
           }
         };
 
@@ -234,6 +277,10 @@
             observer.observe(item);
           }
         }
+        if (hasPendingReveals()) {
+          document.addEventListener("focusin", onFocusIn, { passive: true });
+          focusListenerActive = true;
+        }
         schedulePassedRevealSweep();
 
         effectCleanups.push(() => {
@@ -243,18 +290,25 @@
           observer?.disconnect();
           heroObserver = null;
           observer = null;
+          if (focusListenerActive) {
+            document.removeEventListener("focusin", onFocusIn);
+            focusListenerActive = false;
+          }
         });
       } else {
         revealItems.forEach((item) => item.classList.add("is-visible"));
       }
 
-      if (!finePointer.matches || glintTargets.length === 0) return;
-
       const onResize = () => {
         layoutEpoch += 1;
+        if (hasPendingReveals()) {
+          schedulePassedRevealSweep();
+        }
       };
       window.addEventListener("resize", onResize, { passive: true });
       effectCleanups.push(() => window.removeEventListener("resize", onResize));
+
+      if (!finePointer.matches || !hoverCapable.matches || glintTargets.length === 0) return;
 
       for (const surface of glintTargets) {
         const state = {
@@ -276,12 +330,15 @@
             state.rect = surface.getBoundingClientRect();
             state.rectEpoch = layoutEpoch;
           }
-          state.targetX = ((event.clientX - state.rect.left) / Math.max(state.rect.width, 1)) * 100;
-          state.targetY = ((event.clientY - state.rect.top) / Math.max(state.rect.height, 1)) * 100;
+          const rawX = ((event.clientX - state.rect.left) / Math.max(state.rect.width, 1)) * 100;
+          const rawY = ((event.clientY - state.rect.top) / Math.max(state.rect.height, 1)) * 100;
+          state.targetX = Math.min(100, Math.max(0, rawX));
+          state.targetY = Math.min(100, Math.max(0, rawY));
           scheduleGlint(state);
         };
 
         const onEnter = (event) => {
+          if (event.pointerType === "touch") return;
           state.hovering = true;
           state.rect = surface.getBoundingClientRect();
           state.rectEpoch = layoutEpoch;
@@ -289,6 +346,7 @@
         };
 
         const onMove = (event) => {
+          if (event.pointerType === "touch") return;
           state.hovering = true;
           updateTargetFromEvent(event);
         };
@@ -327,12 +385,36 @@
         }
       };
 
+      const settleAllGlintsImmediately = () => {
+        if (!document.hidden) return;
+        for (const state of glintStates) {
+          state.hovering = false;
+          state.rect = null;
+          state.currentX = REST_X;
+          state.currentY = REST_Y;
+          state.targetX = REST_X;
+          state.targetY = REST_Y;
+          clearGlintVars(state);
+        }
+        stopGlintLoop();
+      };
+
       window.addEventListener("blur", resetAllGlints);
-      effectCleanups.push(() => window.removeEventListener("blur", resetAllGlints));
+      document.addEventListener("visibilitychange", settleAllGlintsImmediately);
+      effectCleanups.push(() => {
+        window.removeEventListener("blur", resetAllGlints);
+        document.removeEventListener("visibilitychange", settleAllGlintsImmediately);
+      });
     };
 
     handleRouteSync = () => {
       layoutEpoch += 1;
+      if (targetsChanged()) {
+        queryTargets();
+        syncScrollState();
+        setupEffects();
+        return;
+      }
       syncScrollState();
       for (const state of glintStates) {
         state.hovering = false;
@@ -349,11 +431,13 @@
 
     const onMediaChange = () => setupEffects();
 
+    queryTargets();
     syncScrollState();
     setupEffects();
     window.addEventListener("scroll", onScroll, { passive: true });
     reducedMotion.addEventListener("change", onMediaChange);
     finePointer.addEventListener("change", onMediaChange);
+    hoverCapable.addEventListener("change", onMediaChange);
 
     return () => {
       handleRouteSync = null;
@@ -362,6 +446,7 @@
       window.removeEventListener("scroll", onScroll);
       reducedMotion.removeEventListener("change", onMediaChange);
       finePointer.removeEventListener("change", onMediaChange);
+      hoverCapable.removeEventListener("change", onMediaChange);
     };
   });
 </script>
