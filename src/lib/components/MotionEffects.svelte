@@ -36,6 +36,50 @@
     let markItemVisible = (item) => item.classList.add("is-visible");
     const activeGlints = new Set();
     const glintStates = [];
+    const settleCleanups = new Map();
+
+    const parseDelayMs = (value) => {
+      if (!value) return 0;
+      const trimmed = value.trim();
+      if (trimmed.endsWith("ms")) return Math.max(0, parseFloat(trimmed) || 0);
+      if (trimmed.endsWith("s")) return Math.max(0, (parseFloat(trimmed) || 0) * 1000);
+      return Math.max(0, parseFloat(trimmed) || 0);
+    };
+
+    const scheduleSettle = (item) => {
+      if (item.classList.contains("is-settled") || settleCleanups.has(item)) return;
+      if (reducedMotion.matches) {
+        item.classList.add("is-settled");
+        return;
+      }
+      const delayMs = parseDelayMs(item.style.getPropertyValue("--reveal-delay"));
+      let done = false;
+      let timer = 0;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        item.removeEventListener("transitionend", onTransitionEnd);
+        settleCleanups.delete(item);
+        if (item.isConnected) {
+          item.classList.add("is-settled");
+        }
+      };
+      const onTransitionEnd = (event) => {
+        // 仅监听 opacity 过渡完成，避免鼠标提前悬停触发 transform 时误判入场结束
+        if (event.target === item && event.propertyName === "opacity") {
+          finish();
+        }
+      };
+      item.addEventListener("transitionend", onTransitionEnd);
+      timer = setTimeout(finish, delayMs + 520);
+      settleCleanups.set(item, () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        item.removeEventListener("transitionend", onTransitionEnd);
+      });
+    };
 
     const queryTargets = () => {
       header = document.querySelector(".site-header");
@@ -75,7 +119,7 @@
 
     const onScroll = () => {
       layoutEpoch += 1;
-      if (!scrollRaf) {
+      if (header && !scrollRaf) {
         scrollRaf = requestAnimationFrame(syncScrollState);
       }
       if (hasPendingReveals()) {
@@ -196,6 +240,8 @@
       markItemVisible = (item) => item.classList.add("is-visible");
       stopGlintLoop();
       glintStates.length = 0;
+      for (const cleanup of settleCleanups.values()) cleanup();
+      settleCleanups.clear();
       effectCleanups.forEach((cleanup) => cleanup());
       effectCleanups = [];
     };
@@ -204,7 +250,7 @@
       teardownEffects();
 
       if (reducedMotion.matches) {
-        revealItems.forEach((item) => item.classList.add("is-visible"));
+        revealItems.forEach((item) => item.classList.add("is-visible", "is-settled"));
         return;
       }
 
@@ -227,6 +273,7 @@
 
         markItemVisible = (item) => {
           item.classList.add("is-visible");
+          scheduleSettle(item);
           if (heroObserver && heroRemaining.delete(item)) {
             heroObserver.unobserve(item);
             if (heroRemaining.size === 0) {
@@ -259,7 +306,10 @@
         };
 
         for (const item of revealItems) {
-          if (item.classList.contains("is-visible")) continue;
+          if (item.classList.contains("is-visible")) {
+            scheduleSettle(item);
+            continue;
+          }
           if (item.closest(".hero")) {
             if (!heroObserver) {
               heroObserver = new IntersectionObserver(onIntersect, { rootMargin: "0px", threshold: 0.01 });
@@ -296,7 +346,7 @@
           }
         });
       } else {
-        revealItems.forEach((item) => item.classList.add("is-visible"));
+        revealItems.forEach((item) => item.classList.add("is-visible", "is-settled"));
       }
 
       const onResize = () => {

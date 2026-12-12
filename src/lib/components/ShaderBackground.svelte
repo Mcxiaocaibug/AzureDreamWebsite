@@ -176,7 +176,7 @@ float calcSoftShadow(vec3 p, vec3 n) {
 }
 
 float studioStrip(vec3 d, vec3 nAxis, vec3 tAxis, float width, float lenLim, float rough) {
-  float w = width + rough * 0.16;
+  float w = width + rough * 0.20;
   float comp = width / w;
   float normDist = abs(dot(d, nAxis)) / w;
   float along = abs(dot(d, tAxis));
@@ -362,7 +362,7 @@ vec3 shadePixel(mat2 envRotMat) {
     R1 = reflect(rd, N1);
   }
   // 统一在分支外求导，避免极端长宽比下 2x2 像素块出现未定义导数
-  float hwCurv = clamp(length(fwidth(N1)) * 1.65 + length(fwidth(R1)) * 0.75, 0.0, 0.72);
+  float hwCurv = clamp(length(fwidth(N1)) * 1.85 + length(fwidth(R1)) * 1.10, 0.0, 0.76);
   if (t1 < 0.0) {
     return sampleFiniteStudio(ro, rd, 0.12, 0.5, envRotMat);
   }
@@ -391,8 +391,9 @@ vec3 shadePixel(mat2 envRotMat) {
     float t2Max = (R1.z > 0.08) ? min(3.5, (hMax - bounceOrigin.z) / R1.z) : 3.5;
     if (t2Max > 0.02) {
       float dBounce0 = map(bounceOrigin);
-      if (dBounce0 >= 0.0012 && dBounce0 < t2Max) {
-        t2 = march(bounceOrigin, R1, dBounce0, 0.0, t2Max, 21);
+      if (dBounce0 < t2Max) {
+        // 紧贴折谷内壁时不跳过二次反弹，防止谷底出现亮天光漏点
+        t2 = (dBounce0 < 0.0012) ? 0.01 : march(bounceOrigin, R1, dBounce0, 0.0, t2Max, 24);
       }
     }
   }
@@ -407,13 +408,14 @@ vec3 shadePixel(mat2 envRotMat) {
     float omv2Sq = omv2 * omv2;
     vec3 R2 = reflect(R1, N2);
 
-    float rough2 = clamp(rough1 + 0.22 + omv2Sq * (0.8 + 0.2 * omv2) * 0.36, 0.18, 0.95);
+    float rough2 = clamp(rough1 + 0.24 + omv2Sq * (0.8 + 0.2 * omv2) * 0.36, 0.18, 0.95);
     float film2 = 1.45 + 0.40 * cos(P2.y * 1.0 + P2.x * 0.85);
     vec3 irid2 = thinFilmIridescence(ndotv2, film2);
     vec3 env2 = sampleFiniteStudio(P2, R2, rough2, 0.22 * ao2, envRotMat);
 
     vec3 bounceCol = env2 * mix(vec3(1.0), irid2, IRIDESCENCE * 0.75) * (0.20 + 0.80 * ao2) * 0.85;
-    float fade = smoothstep(3.5, 2.0, t2);
+    float grazingFade = smoothstep(0.0, 0.14, ndotv2);
+    float fade = smoothstep(3.5, 2.0, t2) * grazingFade;
     reflCol = mix(envDirect, bounceCol, fade);
   }
 
@@ -464,8 +466,8 @@ void main() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
 
-    // 控制像素上限在 240k 以实现轻量 60fps 渲染，透过液态玻璃折射依然细腻
-    const MAX_PIXELS = 240_000;
+    // 控制像素上限在 340k，兼顾移动端 1:1 CSS 清晰度、桌面端边缘平滑度与 60fps（自适应门控兜底）
+    const MAX_PIXELS = 340_000;
     const STATIC_TIME = 4.2;
 
     let disposed = false;
@@ -481,6 +483,7 @@ void main() {
     let lastDprCap = 1;
     let resizeTimer;
     let resizeObserver = null;
+    let dprMql = null;
     let pendingResize = false;
 
     let rafId = 0;
@@ -854,10 +857,23 @@ void main() {
     applyResize(true);
     startLoop();
 
+    const onDprChange = () => {
+      watchDpr();
+      onWindowResize();
+    };
+
+    const watchDpr = () => {
+      dprMql?.removeEventListener("change", onDprChange);
+      const dpr = window.devicePixelRatio || 1;
+      dprMql = window.matchMedia(`(resolution: ${dpr}dppx)`);
+      dprMql.addEventListener("change", onDprChange);
+    };
+
     if (typeof ResizeObserver === "function") {
       resizeObserver = new ResizeObserver(onWindowResize);
       resizeObserver.observe(canvas);
     }
+    watchDpr();
     window.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerReset, { passive: true });
@@ -875,6 +891,8 @@ void main() {
       cancelAnimationFrame(revealRaf);
       resizeObserver?.disconnect();
       resizeObserver = null;
+      dprMql?.removeEventListener("change", onDprChange);
+      dprMql = null;
       window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerReset);
