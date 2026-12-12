@@ -26,7 +26,7 @@
           <span class="tag">贡献记录</span>
           <h2 id="hall-archive-title" class="section-title">服务器档案</h2>
         </div>
-        <p class="section-note">这里记录的荣誉不会随版本迁移或更新而清零。</p>
+        <p class="section-note">这里记录的荣誉不会随版本更新而清零。</p>
       </div>
 
       <article class="legend glass-panel" data-reveal>

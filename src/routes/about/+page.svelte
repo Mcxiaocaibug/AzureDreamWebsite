@@ -42,7 +42,7 @@
           <span class="tag">运行原则</span>
           <h2 id="about-values-title" class="section-title">我们看重的四件事</h2>
         </div>
-        <p class="section-note">版本和插件会持续迭代，但以下几条基本原则不会轻易变动。</p>
+        <p class="section-note">版本与功能会随时间持续迭代，但以下这几条<span style="white-space:nowrap">核心原则</span><span style="white-space:nowrap">不会轻易改变。</span></p>
       </div>
       <div class="values">
         <article class="value glass-card glass-card--interactive" data-reveal>

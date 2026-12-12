@@ -12,11 +12,12 @@
   path="/"
 />
 
-<PageShell
-  activeNav="home"
-  heroSubtitle="面向长期生存与红石生电玩家。采用基于 Rust 的 Pumpkin 高性能底座，搭配 AI 自动化辅助运维，保留稳定、顺滑的游戏体验。"
->
+<PageShell activeNav="home">
   {#snippet heroTitle()}由 AI 驱动的 <br />Minecraft 服务器{/snippet}
+
+  {#snippet heroSubtitle()}
+    面向长期生存与红石生电玩家。采用 <span style="white-space:nowrap">Pumpkin (Rust)</span> 底座，搭配 <span style="white-space:nowrap">AI 自动化运维</span>，<span style="white-space:nowrap">带来稳定、</span><span style="white-space:nowrap">顺滑的游戏体验。</span>
+  {/snippet}
 
   {#snippet heroActions()}
     <div class="hero-actions" data-reveal style="--reveal-delay: 110ms">
@@ -32,7 +33,7 @@
           <span class="tag">核心特点</span>
           <h2 id="home-features-title" class="section-title">服务端特性与运行架构</h2>
         </div>
-        <p class="section-note">从底层核心到日常运维，围绕低延迟、少卡顿和长期留存设计。</p>
+        <p class="section-note">从底层服务端核心到日常运维，围绕低延迟、少卡顿和长期留存设计。</p>
       </div>
 
       <FeatureShowcase />
@@ -53,7 +54,7 @@
           <span class="tag">快速上手</span>
           <h2 id="home-start-title" class="section-title">三步开始游戏</h2>
         </div>
-        <p class="section-note">无需繁琐表格审核，先加群了解版本，再复制地址连接即可。</p>
+        <p class="section-note">无需繁琐表格审核，先加群确认当前版本与公告，再复制地址连接即可。</p>
       </div>
 
       <ol class="arrival-list">
