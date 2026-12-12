@@ -65,7 +65,7 @@ out vec4 fragColorOut;
 #define S_CURVE 0.84
 
 // Shading & Studio Lighting
-#define EXPOSURE 0.75
+#define EXPOSURE 0.73
 #define SATIN_ROUGH 0.07
 #define IRIDESCENCE 0.32
 #define WARM_GOLD 1.12
@@ -205,16 +205,17 @@ vec3 sampleFiniteStudio(vec3 P, vec3 R, float rough, float crestMask, mat2 envRo
   const vec3 dirCrimsonC = normalize(vec3(-0.38, 0.08, 0.92));
   const vec3 dirViolet = normalize(vec3(-0.55, -0.52, 0.65));
 
-  float wCobalt = exp(k * dot(hitDir, dirCobalt));
-  float wCyan = exp(k * dot(hitDir, dirCyan));
-  float wTealTop = exp(k * dot(hitDir, dirTealTop));
-  float wGold = exp(k * dot(hitDir, dirGold));
-  float wAmberLo = exp(k * dot(hitDir, dirAmberLo));
-  float wRed = exp(k * dot(hitDir, dirRed));
-  float wCrimsonC = exp(k * dot(hitDir, dirCrimsonC));
-  float wViolet = exp(k * dot(hitDir, dirViolet));
+  // 平移指数至 <= 0，避免跨 GPU/低精度路径 exp(11.5) 溢出产生 NaN，比例严格等价
+  float wCobalt = exp(k * (dot(hitDir, dirCobalt) - 1.0));
+  float wCyan = exp(k * (dot(hitDir, dirCyan) - 1.0));
+  float wTealTop = exp(k * (dot(hitDir, dirTealTop) - 1.0));
+  float wGold = exp(k * (dot(hitDir, dirGold) - 1.0));
+  float wAmberLo = exp(k * (dot(hitDir, dirAmberLo) - 1.0));
+  float wRed = exp(k * (dot(hitDir, dirRed) - 1.0));
+  float wCrimsonC = exp(k * (dot(hitDir, dirCrimsonC) - 1.0));
+  float wViolet = exp(k * (dot(hitDir, dirViolet) - 1.0));
 
-  float wSum = wCobalt + wCyan + wTealTop + wGold + wAmberLo + wRed + wCrimsonC + wViolet + 0.0001;
+  float wSum = wCobalt + wCyan + wTealTop + wGold + wAmberLo + wRed + wCrimsonC + wViolet + 0.0001 * exp(-k);
 
   const vec3 cCobalt = vec3(0.02, 0.48, 3.45);
   const vec3 cCyan = vec3(0.00, 2.55, 4.10);
@@ -331,8 +332,8 @@ vec3 toneMap(vec3 hdr) {
   col = min(sat, vec3(0.90)) + 0.10 * tanh(over * 10.0);
   col = pow(max(col, vec3(1e-5)), vec3(0.45454545));
   vec3 softCurve = col * col * (3.0 - 2.0 * col);
-  col = mix(col, softCurve, 0.24);
-  col = col * 0.95 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
+  col = mix(col, softCurve, 0.22);
+  col = col * 0.93 + vec3(0.014, 0.022, 0.044) * (1.0 - col);
   float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float tri = ign * 2.0 - 1.0;
   float dither = sign(tri) * (1.0 - sqrt(max(1.0 - abs(tri), 0.0))) * (1.0 / 255.0);
@@ -609,8 +610,8 @@ void main() {
       lastVh = vh;
       lastDprCap = dprCap;
       const baseScale = Math.min(dprCap, Math.sqrt(MAX_PIXELS / (vw * vh))) * adaptiveScale;
-      width = Math.max(220, Math.round(vw * baseScale));
-      height = Math.max(160, Math.round(vh * baseScale));
+      width = Math.max(64, Math.round(vw * baseScale));
+      height = Math.max(64, Math.round(vh * baseScale));
 
       const sizeChanged = canvas.width !== width || canvas.height !== height;
       if (sizeChanged) {
@@ -875,6 +876,7 @@ void main() {
     }
     watchDpr();
     window.addEventListener("resize", onWindowResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerReset, { passive: true });
     window.addEventListener("blur", onPointerReset);
@@ -894,6 +896,7 @@ void main() {
       dprMql?.removeEventListener("change", onDprChange);
       dprMql = null;
       window.removeEventListener("resize", onWindowResize);
+      window.visualViewport?.removeEventListener("resize", onWindowResize);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerReset);
       window.removeEventListener("blur", onPointerReset);
