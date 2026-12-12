@@ -17,9 +17,10 @@
 
     const REST_X = 22;
     const REST_Y = 6;
-    const FOLLOW_SPEED = 16;
-    const RETURN_SPEED = 6.5;
+    const FOLLOW_OMEGA = 22;
+    const RETURN_OMEGA = 8.5;
     const SETTLE_EPS = 0.04;
+    const SETTLE_VEL_EPS = 0.4;
 
     let header = null;
     let revealItems = [];
@@ -168,14 +169,28 @@
           activeGlints.delete(state);
           continue;
         }
-        const speed = state.hovering ? FOLLOW_SPEED : RETURN_SPEED;
-        const factor = 1 - Math.exp(-speed * dt);
-        const dx = state.targetX - state.currentX;
-        const dy = state.targetY - state.currentY;
+        // 使用临界阻尼弹簧保持 pointerleave 退出时的速度连续性，避免首帧突兀回弹
+        const omega = state.hovering ? FOLLOW_OMEGA : RETURN_OMEGA;
+        const dx = state.currentX - state.targetX;
+        const dy = state.currentY - state.targetY;
+        const exp = Math.exp(-omega * dt);
+        const nextX = state.targetX + (dx + (state.vx + omega * dx) * dt) * exp;
+        const nextY = state.targetY + (dy + (state.vy + omega * dy) * dt) * exp;
+        state.vx = (state.vx - omega * (state.vx + omega * dx) * dt) * exp;
+        state.vy = (state.vy - omega * (state.vy + omega * dy) * dt) * exp;
+        state.currentX = nextX;
+        state.currentY = nextY;
 
-        if (Math.abs(dx) < SETTLE_EPS && Math.abs(dy) < SETTLE_EPS) {
+        if (
+          Math.abs(state.targetX - state.currentX) < SETTLE_EPS &&
+          Math.abs(state.targetY - state.currentY) < SETTLE_EPS &&
+          Math.abs(state.vx) < SETTLE_VEL_EPS &&
+          Math.abs(state.vy) < SETTLE_VEL_EPS
+        ) {
           state.currentX = state.targetX;
           state.currentY = state.targetY;
+          state.vx = 0;
+          state.vy = 0;
           if (!state.hovering) {
             clearGlintVars(state);
           } else {
@@ -185,8 +200,6 @@
           continue;
         }
 
-        state.currentX += dx * factor;
-        state.currentY += dy * factor;
         writeGlintVars(state, state.currentX, state.currentY);
       }
 
@@ -211,13 +224,26 @@
       if (!hasPendingReveals()) return;
       const vh = window.innerHeight;
       const atBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (window.scrollY <= 40 && !atBottom) return;
-      // 仅在仍存在未显示节点且带滚动偏移或到达页尾时批量读取一次，确保全部区块触发并及时释放 Observer
+      let hashTarget = null;
+      if (window.location.hash.length > 1) {
+        try {
+          const rawId = decodeURIComponent(window.location.hash.slice(1));
+          hashTarget = document.getElementById(rawId)?.closest("[data-reveal]") ?? null;
+        } catch {
+          hashTarget = null;
+        }
+      }
+      if (window.scrollY <= 40 && !atBottom && !hashTarget) return;
+      // 仅在仍存在未显示节点且带滚动偏移/锚点/页尾时批量读取一次，确保快速滚动与锚点跳转不漏显
       const passed = [];
       for (const item of revealItems) {
         if (item.classList.contains("is-visible")) continue;
+        if (item === hashTarget) {
+          passed.push(item);
+          continue;
+        }
         const rect = item.getBoundingClientRect();
-        if (rect.bottom <= 0 || (atBottom && rect.top < vh)) {
+        if (rect.bottom <= 0 || rect.top < vh * 0.96 || (atBottom && rect.top < vh)) {
           passed.push(item);
         }
       }
@@ -370,6 +396,8 @@
           currentY: REST_Y,
           targetX: REST_X,
           targetY: REST_Y,
+          vx: 0,
+          vy: 0,
           lastQx: null,
           lastQy: null
         };
@@ -444,6 +472,8 @@
           state.currentY = REST_Y;
           state.targetX = REST_X;
           state.targetY = REST_Y;
+          state.vx = 0;
+          state.vy = 0;
           clearGlintVars(state);
         }
         stopGlintLoop();
@@ -473,9 +503,16 @@
         state.currentY = REST_Y;
         state.targetX = REST_X;
         state.targetY = REST_Y;
+        state.vx = 0;
+        state.vy = 0;
         clearGlintVars(state);
       }
       stopGlintLoop();
+      schedulePassedRevealSweep();
+    };
+
+    const onHashChange = () => {
+      layoutEpoch += 1;
       schedulePassedRevealSweep();
     };
 
@@ -485,6 +522,7 @@
     syncScrollState();
     setupEffects();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHashChange, { passive: true });
     reducedMotion.addEventListener("change", onMediaChange);
     finePointer.addEventListener("change", onMediaChange);
     hoverCapable.addEventListener("change", onMediaChange);
@@ -494,6 +532,7 @@
       cancelAnimationFrame(scrollRaf);
       teardownEffects();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", onHashChange);
       reducedMotion.removeEventListener("change", onMediaChange);
       finePointer.removeEventListener("change", onMediaChange);
       hoverCapable.removeEventListener("change", onMediaChange);
